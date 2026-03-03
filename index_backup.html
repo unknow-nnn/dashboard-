@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard | Task Management</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* Fix for duplicate tick marks */
+        .task-check input[type="checkbox"] {
+            display: none;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <main class="main-content">
+            <header class="custom-header">
+                <div class="header-left">
+                    <div class="header-user-info">
+                        <div class="header-icon-orange">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </div>
+                        <div class="header-greeting">
+                            <span class="greeting-text">Good Afternoon ,</span>
+                            <span class="greeting-name">Mr. Mayank Pal</span>
+                        </div>
+                    </div>
+                    <div class="header-datetime">
+                        <div class="datetime-item">
+                            <i class="fa-solid fa-calendar-days" style="color:#ef4444;"></i>
+                            <span id="currentDate">Friday, 2026-02-20</span>
+                        </div>
+                        <span class="datetime-separator">|</span>
+                        <div class="datetime-item">
+                            <i class="fa-regular fa-clock" style="color:#ef4444;"></i>
+                            <span id="currentTime">3:19:40 PM</span>
+                            <span class="timezone">IST</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="header-middle">
+                    <div class="shift-timer">
+                        <i class="fa-solid fa-hourglass-half"></i>
+                        <span>Shift ends in: <span id="shiftTimer">05:01:38</span></span>
+                    </div>
+                </div>
+                
+                <div class="header-right">
+                    <button class="punch-btn punch-in-state" id="punchBtn">
+                        <i class="fa-solid fa-right-to-bracket" id="punchIcon"></i> <span id="punchText">Punch In</span>
+                    </button>
+                    
+                    <button class="icon-btn header-notif-btn" id="notifBtn">
+                        <i class="fa-solid fa-bell"></i>
+                        <span class="badge" id="notifBadge">5</span>
+                    </button>
+                    
+                    <div class="header-profile" id="profileDropdownContainer">
+                        <div class="profile-avatar" id="profileAvatarBtn" style="cursor: pointer;">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <button class="profile-refresh-btn">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                        
+                        <!-- Profile Dropdown Menu -->
+                        <div class="profile-dropdown-menu" id="profileDropdownMenu">
+                            <a href="#" class="profile-dropdown-item">
+                                <i class="fa-solid fa-user-circle"></i> Profile
+                            </a>
+                            <a href="#" class="profile-dropdown-item">
+                                <i class="fa-solid fa-key"></i> Change Password
+                            </a>
+                            <div class="profile-dropdown-divider"></div>
+                            <a href="#" class="profile-dropdown-item logout-item">
+                                <i class="fa-solid fa-sign-out-alt"></i> Log Out
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+
+
+            <div class="split-layout">
+                <section class="project-overview-section">
+                    <section class="stats-grid">
+                        <a href="#" class="stat-card">
+                            <div class="icon-box purple"><i class="fa-solid fa-clipboard-list"></i></div>
+                            <div class="stat-info">
+                                <h3>Tasks</h3>
+                                <div class="stat-value">10/20 <span>Pending</span></div>
+                                <div class="stat-trend positive">
+                                    <i class="fa-solid fa-arrow-trend-up"></i>
+                                    <span>+12% vs last month</span>
+                                </div>
+                            </div>
+                        </a>
+                        <a href="#" class="stat-card">
+                            <div class="icon-box orange"><i class="fa-solid fa-check-double"></i></div>
+                            <div class="stat-info">
+                                <h3>Completed</h3>
+                                <div class="stat-value">10 <span>Done</span></div>
+                                <div class="stat-trend positive">
+                                    <i class="fa-solid fa-arrow-trend-up"></i>
+                                    <span>+15% vs last week</span>
+                                </div>
+                            </div>
+                        </a>
+                        <a href="#" class="stat-card">
+                            <div class="icon-box blue"><i class="fa-solid fa-chart-line"></i></div>
+                            <div class="stat-info">
+                                <h3>Week Efficiency</h3>
+                                <div class="stat-value">92%</div>
+                                <div class="stat-footer-row">
+                                    <div class="stat-trend positive">
+                                        <i class="fa-solid fa-arrow-trend-up"></i>
+                                        <span>+5% Productivity</span>
+                                    </div>
+                                    <div class="stat-bottom-right"><i class="fa-solid fa-clock-rotate-left"></i> L.W. 87%</div>
+                                </div>
+                            </div>
+                        </a>
+        
+                    </section>
+                    <!-- Filters removed to match screenshot -->
+
+
+                    
+
+                    <!-- Calendar View -->
+                    <div class="calendar-view-container" id="calendarViewContainer" style="padding: 1.5rem; margin-top: 0;">
+                        <!-- Unified Header -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                            <h2 style="font-size: 1.25rem; font-weight: 700; color: #000; margin: 0;">Calendar</h2>
+                            
+                            <div style="display: flex; align-items: center; gap: 1.5rem;">
+                                <div class="calendar-nav" style="display: flex; gap: 0.5rem;">
+                                    <button id="prevMonthBtn" style="width: 2rem; height: 2rem; border-radius: 0.25rem; border: none; background: #f4f4f4; color: #555; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s;"><i class="fa-solid fa-chevron-left"></i></button>
+                                    <button id="nextMonthBtn" style="width: 2rem; height: 2rem; border-radius: 0.25rem; border: none; background: #f4f4f4; color: #555; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s;"><i class="fa-solid fa-chevron-right"></i></button>
+                                </div>
+                                <h3 id="currentMonthDisplay" style="margin: 0; font-size: 1.25rem; font-weight: 600; color: #111;">October 2026</h3>
+                            </div>
+                        </div>
+
+                        <div class="calendar-grid headers">
+                            <div class="day-header">Sun</div>
+                            <div class="day-header">Mon</div>
+                            <div class="day-header">Tue</div>
+                            <div class="day-header">Wed</div>
+                            <div class="day-header">Thu</div>
+                            <div class="day-header">Fri</div>
+                            <div class="day-header">Sat</div>
+                        </div>
+                        <div class="calendar-grid" id="calendarGrid">
+                            <!-- JS Populated -->
+                        </div>
+                    </div>
+                    
+                    <!-- Schedule Overview (Replaced with scrollable dynamic timeline wrapper) -->
+                    <div class="stat-card" style="flex-direction: column; align-items: stretch; padding: 1.5rem; margin-top: 1.5rem; overflow: hidden;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <h2 style="font-size: 1.1rem; font-weight: 600;">Schedule Overview</h2>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <button id="scrollScheduleLeft" style="background: #f4f4f4; border: none; border-radius: 0.25rem; font-size: 1rem; width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #555;"><i class="fa-solid fa-chevron-left"></i></button>
+                                <button id="scrollScheduleRight" style="background: #f4f4f4; border: none; border-radius: 0.25rem; font-size: 1rem; width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #555;"><i class="fa-solid fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                        <div id="scheduleScrollWrapper" style="overflow-x: auto; overflow-y: hidden; width: 100%; padding-bottom: 0.5rem; scroll-behavior: smooth;">
+                            <div class="schedule-timeline-container" style="position: relative; padding-top: 1rem; min-width: 1440px; height: 16rem;">
+                                <!-- Timeline Headers -->
+                                <div id="timelineHeaders" style="position: absolute; top: 0; left: 0; right: 0; height: 2rem;">
+                                </div>
+                                <!-- Grid Lines -->
+                                <div id="timelineGrid" style="position: absolute; top: 2.5rem; bottom: 0; left: 0; right: 0; pointer-events: none;">
+                                </div>
+                                <!-- Timeline Events Area -->
+                                <div id="timelineEvents" style="position: absolute; top: 3.5rem; left: 0; right: 0; height: 12rem;">
+                                </div>
+                                <!-- Current Time Indicator Line -->
+                                <div id="currentTimeIndicator" style="position: absolute; top: 1.5rem; bottom: 0; width: 2px; background: #ef4444; z-index: 10; pointer-events: none; display: none;">
+                                    <div style="position: absolute; top: -6px; left: -4px; width: 10px; height: 10px; border-radius: 50%; background: #ef4444;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Task List Table (Moved into left column for better gap alignment) -->
+                    <div class="stat-card" style="flex-direction: column; align-items: stretch; padding: 1.5rem; margin-top: 1.5rem;">
+                        <!-- Table Header Controls -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                            <h2 style="font-size: 1.1rem; font-weight: 600;">Task List</h2>
+                            <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                                <div style="border: 1px solid #e5e5e5; border-radius: 0.5rem; padding: 0.4rem 0.75rem; display: flex; align-items: center; gap: 0.5rem; flex: 1; min-width: 120px;">
+                                    <i class="fa-solid fa-magnifying-glass" style="color: #888;"></i>
+                                    <input type="text" id="taskSearchInput" placeholder="Search" style="border: none; outline: none; font-size: 0.85rem; width: 100%; background: transparent;">
+                                </div>
+                                <div style="position: relative;">
+                                    <button id="taskFilterBtn" style="border: 1px solid #e5e5e5; background: #fff; color: #111; padding: 0.4rem 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; font-family: inherit; cursor: pointer; display: flex; align-items: center; gap: 0.5rem;"><i class="fa-solid fa-sliders"></i> Filter</button>
+                                    <div id="filterDropdown" style="display: none; position: absolute; top: calc(100% + 5px); right: 0; background: #fff; border: 1px solid #e5e5e5; border-radius: 0.5rem; padding: 0.5rem 0; z-index: 10; width: max-content; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);">
+                                        <div class="filter-option" data-status="All" style="padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; transition: background 0.2s;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='transparent'">All</div>
+                                        <div class="filter-option" data-status="In progress" style="padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; transition: background 0.2s;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='transparent'">In progress</div>
+                                        <div class="filter-option" data-status="Pending" style="padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; transition: background 0.2s;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='transparent'">Pending</div>
+                                    </div>
+                                </div>
+                                <div style="position: relative;">
+                                    <button id="taskSortBtn" style="border: 1px solid #e5e5e5; background: #fff; color: #111; padding: 0.4rem 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; font-family: inherit; cursor: pointer; display: flex; align-items: center; gap: 0.5rem;"><i class="fa-solid fa-arrow-down-short-wide"></i> Sort By</button>
+                                    <div id="sortDropdown" style="display: none; position: absolute; top: calc(100% + 5px); right: 0; background: #fff; border: 1px solid #e5e5e5; border-radius: 0.5rem; padding: 0.5rem 0; z-index: 10; width: max-content; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);">
+                                        <div class="sort-option" data-sort="Priority" style="padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; transition: background 0.2s;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='transparent'">Priority</div>
+                                        <div class="sort-option" data-sort="DueDate" style="padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; transition: background 0.2s;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='transparent'">Due Date</div>
+                                        <div class="sort-option" data-sort="Status" style="padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; transition: background 0.2s;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='transparent'">Status</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="overflow-x: auto;">
+                            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; min-width: 800px;">
+                                <thead>
+                                    <tr style="border-bottom: 1px solid #e5e5e5; color: #111;">
+                                        <th style="padding: 1rem 0.5rem; font-weight: 600;">Transaction</th>
+                                        <th style="padding: 1rem 0.5rem; font-weight: 600;">Priority</th>
+                                        <th style="padding: 1rem 0.5rem; font-weight: 600;">Due Date</th>
+                                        <th style="padding: 1rem 0.5rem; font-weight: 600;">Assignee</th>
+                                        <th style="padding: 1rem 0.5rem; font-weight: 600;">Status</th>
+                                        <th style="padding: 1rem 0.5rem; font-weight: 600;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="taskListTableBody">
+                                    <tr class="task-list-row" style="border-bottom: 1px solid #f4f4f4;">
+                                        <td style="padding: 1rem 0.5rem; color: #555;">Finalize Presentation Slides</td>
+                                        <td style="padding: 1rem 0.5rem;">
+                                            <div style="display: inline-flex; align-items: center; gap: 0.4rem; background: #fdf2f8; color: #555; padding: 0.2rem 0.6rem; border-radius: 1rem; font-size: 0.8rem; font-weight: 500;">
+                                                <i class="fa-solid fa-flag" style="color: #ef4444;"></i> High
+                                            </div>
+                                        </td>
+                                        <td style="padding: 1rem 0.5rem; color: #555;">February 12, 2025, 09:00 PM</td>
+                                        <td style="padding: 1rem 0.5rem;">
+                                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                                <div style="display: flex; margin-right: 0.5rem;">
+                                                    <div style="width: 24px; height: 24px; border-radius: 50%; background: #ccc; border: 2px solid #fff; margin-right: -8px; overflow: hidden;"><img src="https://i.pravatar.cc/100?img=11" style="width:100%; height:100%;"></div>
+                                                    <div style="width: 24px; height: 24px; border-radius: 50%; background: #ddd; border: 2px solid #fff; z-index: 1; overflow: hidden;"><img src="https://i.pravatar.cc/100?img=22" style="width:100%; height:100%;"></div>
+                                                </div>
+                                                <span style="font-size: 0.85rem; color: #555;">3 people</span>
+                                            </div>
+                                        </td>
+                                        <td style="padding: 1rem 0.5rem;">
+                                            <span style="background: #eff6ff; color: #3b82f6; padding: 0.3rem 0.6rem; border-radius: 1rem; font-size: 0.75rem; font-weight: 600;">In progress</span>
+                                        </td>
+                                        <td style="padding: 1rem 0.5rem; text-align: right;"><button style="border: none; background: none; color: #a3a3a3; cursor: pointer;"><i class="fa-solid fa-ellipsis"></i></button></td>
+                                    </tr>
+                                    <tr class="task-list-row" style="border-bottom: 1px solid #f4f4f4;">
+                                        <td style="padding: 1rem 0.5rem; color: #555;">Respond to Client Emails</td>
+                                        <td style="padding: 1rem 0.5rem;">
+                                            <div style="display: inline-flex; align-items: center; gap: 0.4rem; background: #fffbeb; color: #555; padding: 0.2rem 0.6rem; border-radius: 1rem; font-size: 0.8rem; font-weight: 500;">
+                                                <i class="fa-solid fa-flag" style="color: #f59e0b;"></i> Medium
+                                            </div>
+                                        </td>
+                                        <td style="padding: 1rem 0.5rem; color: #555;">February 22, 2025, 08:00 AM</td>
+                                        <td style="padding: 1rem 0.5rem;">
+                                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                                <div style="display: flex; margin-right: 0.5rem;">
+                                                    <div style="width: 24px; height: 24px; border-radius: 50%; background: #ccc; border: 2px solid #fff; margin-right: -8px; overflow: hidden;"><img src="https://i.pravatar.cc/100?img=33" style="width:100%; height:100%;"></div>
+                                                    <div style="width: 24px; height: 24px; border-radius: 50%; background: #ddd; border: 2px solid #fff; z-index: 1; overflow: hidden;"><img src="https://i.pravatar.cc/100?img=44" style="width:100%; height:100%;"></div>
+                                                </div>
+                                                <span style="font-size: 0.85rem; color: #555;">4 people</span>
+                                            </div>
+                                        </td>
+                                        <td style="padding: 1rem 0.5rem;">
+                                            <span style="background: #fffbeb; color: #f59e0b; padding: 0.3rem 0.6rem; border-radius: 1rem; font-size: 0.75rem; font-weight: 600;">Pending</span>
+                                        </td>
+                                        <td style="padding: 1rem 0.5rem; text-align: right;"><button style="border: none; background: none; color: #a3a3a3; cursor: pointer;"><i class="fa-solid fa-ellipsis"></i></button></td>
+                                    </tr>
+                                    <tr class="task-list-row">
+                                        <td style="padding: 1rem 0.5rem; color: #555;">Update Social Media Profiles</td>
+                                        <td style="padding: 1rem 0.5rem;">
+                                            <div style="display: inline-flex; align-items: center; gap: 0.4rem; background: #f0fdf4; color: #555; padding: 0.2rem 0.6rem; border-radius: 1rem; font-size: 0.8rem; font-weight: 500;">
+                                                <i class="fa-solid fa-flag" style="color: #22c55e;"></i> Low
+                                            </div>
+                                        </td>
+                                        <td style="padding: 1rem 0.5rem; color: #555;">February 28, 2025, 12:00 AM</td>
+                                        <td style="padding: 1rem 0.5rem;">
+                                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                                <div style="display: flex; margin-right: 0.5rem;">
+                                                    <div style="width: 24px; height: 24px; border-radius: 50%; background: #ccc; border: 2px solid #fff; margin-right: -8px; overflow: hidden;"><img src="https://i.pravatar.cc/100?img=55" style="width:100%; height:100%;"></div>
+                                                    <div style="width: 24px; height: 24px; border-radius: 50%; background: #ddd; border: 2px solid #fff; z-index: 1; overflow: hidden;"><img src="https://i.pravatar.cc/100?img=66" style="width:100%; height:100%;"></div>
+                                                </div>
+                                                <span style="font-size: 0.85rem; color: #555;">2 people</span>
+                                            </div>
+                                        </td>
+                                        <td style="padding: 1rem 0.5rem;">
+                                            <span style="background: #eff6ff; color: #3b82f6; padding: 0.3rem 0.6rem; border-radius: 1rem; font-size: 0.75rem; font-weight: 600;">In progress</span>
+                                        </td>
+                                        <td style="padding: 1rem 0.5rem; text-align: right;"><button style="border: none; background: none; color: #a3a3a3; cursor: pointer;"><i class="fa-solid fa-ellipsis"></i></button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </section>
+                <div class="gutter" id="resizeGutter"></div>
+
+                <div class="right-column-container">
+                    <a href="#" class="stat-card hr-card">
+                        <div class="icon-box green"><i class="fa-solid fa-user-tie"></i></div>
+                        <div class="hr-policy-container">
+                            <div id="hrPolicyText" class="hr-policy-text">HR Updates Loading...</div>
+                        </div>
+                        <div class="stat-trend positive">
+                            <i class="fa-solid fa-clock"></i>
+                            <span>Latest Announcements</span>
+                        </div>
+                        <button id="openPolicyBtn" class="icon-btn" title="HR Policies" style="position: absolute; top: 0.625rem; right: 0.625rem; width:1.75rem; height: 1.75rem; font-size: 0.8rem; border: none; background: rgba(0,0,0,0.05); z-index: 2;">
+                            <i class="fa-solid fa-file-contract"></i>
+                            <span class="badge" id="policyBadge">!</span>
+                         </button>
+                    </a>
+                    <section class="task-list-section">
+                    <div class="section-header task-header-row">
+                        <div class="header-title-group" style="display:flex; align-items:center; gap:0.75rem;">
+                            <h2>My Tasks</h2>
+                            <span id="progressText" class="progress-text-badge">0/0 Completed</span>
+                        </div>
+                        <div class="dropdown-filter-wrapper" id="taskPeriodFilter">
+                            <button class="dropdown-trigger" id="dropdownTrigger">
+                                <span id="currentFilterText">Day</span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div class="dropdown-menu scrollable-menu" id="dropdownMenu">
+                                <div class="dropdown-item active" data-filter="daily">Day</div>
+                                <div class="dropdown-item" data-filter="weekly">Week</div>
+                                <div class="dropdown-item" data-filter="monthly">Month</div>
+                                <div class="dropdown-item" data-filter="yearly">Year</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="task-progress-container">
+                        <div class="task-progress-header" style="justify-content: flex-end;">
+                            <span id="progressPercentage">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="task-progress-fill" id="taskProgressFill" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="task-items-container" id="taskListContainer">
+                        <!-- Populated by JS -->
+                    </div>
+                    
+                    <div class="add-task-wrapper">
+                        <div class="input-group">
+                            <select id="newTaskPriority" class="priority-select" title="Priority">
+                                <option value="Low">Low</option>
+                                <option value="Med">Med</option>
+                                <option value="High">High</option>
+                            </select>
+                            <input type="text" id="newTaskInput" placeholder="Add a new task...">
+                            <input type="date" id="newTaskDate" style="border:none; outline:none; font-family:inherit; color:var(--text-muted); font-size:0.85rem; width:6.875rem;" title="Deadline">
+                            <button id="addTaskBtn" class="add-btn-small">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+
+                </section>
+
+                <!-- Current Tasks (Moved here for alignment) -->
+                <div class="stat-card" style="flex-direction: column; align-items: stretch; padding: 1.5rem;">
+                    <h2 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1.5rem;">Current Tasks</h2>
+                    <div style="margin-bottom: 1.5rem;">
+                        <div style="display: flex; height: 1rem; border-radius: 0.5rem; overflow: hidden; gap: 0.25rem; margin-bottom: 0.75rem;">
+                            <div style="width: 65%; background: #ef4444; border-radius: 0.5rem;"></div>
+                            <div style="width: 20%; background: #f59e0b; border-radius: 0.5rem;"></div>
+                            <div style="width: 15%; background: #3b82f6; border-radius: 0.5rem;"></div>
+                        </div>
+                        <h3 style="font-size: 1.1rem; font-weight: 700;">48% task completed</h3>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <!-- Completed -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid #f0f0f0;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #555;">
+                                <span style="width: 6px; height: 6px; border-radius: 50%; background: #a855f7;"></span> Completed
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span style="font-weight: 600; font-size: 0.9rem;">988</span>
+                                <span style="background: #dcfce7; color: #16a34a; font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.4rem; border-radius: 0.25rem;">+10.3%</span>
+                            </div>
+                        </div>
+                        <!-- Pending -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid #f0f0f0;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #555;">
+                                <span style="width: 6px; height: 6px; border-radius: 50%; background: #f59e0b;"></span> Pending
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span style="font-weight: 600; font-size: 0.9rem;">98</span>
+                                <span style="background: #fee2e2; color: #dc2626; font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.4rem; border-radius: 0.25rem;">-1.9%</span>
+                            </div>
+                        </div>
+                        <!-- On Progress -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid #f0f0f0;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #555;">
+                                <span style="width: 6px; height: 6px; border-radius: 50%; background: #3b82f6;"></span> On Progress
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span style="font-weight: 600; font-size: 0.9rem;">71</span>
+                                <span style="background: #fee2e2; color: #dc2626; font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.4rem; border-radius: 0.25rem;">-6.1%</span>
+                            </div>
+                        </div>
+                        <!-- Overdue -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0;">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #555;">
+                                <span style="width: 6px; height: 6px; border-radius: 50%; background: #d1d5db;"></span> Overdue
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span style="font-weight: 600; font-size: 0.9rem;">54</span>
+                                <span style="background: #dcfce7; color: #16a34a; font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.4rem; border-radius: 0.25rem;">+3.8%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                </div>
+
+            </div>
+        </main>
+    </div>
+    <div id="drawerOverlay" class="drawer-overlay"></div>
+    <div id="notifDrawer" class="notification-drawer">
+        <div class="drawer-header">
+            <h3>Notifications</h3>
+            <button id="closeNotif" class="close-drawer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="drawer-content" id="notifContent">
+            <div class="notif-item">
+                <h4>System Update</h4>
+                <p>Welcome to the new enhanced task dashbaord.</p>
+                <span class="notif-time">Just now</span>
+            </div>
+            <div class="notif-item" style="border-left-color: #2563eb;">
+                <h4>Deadline Reminder</h4>
+                <p>Mobile App Redesign is due in 5 days.</p>
+                <span class="notif-time">2 hours ago</span>
+            </div>
+            <div class="notif-item" style="border-left-color: #ca8a04;">
+                <h4>Team Message</h4>
+                <p>David shared a new progress report.</p>
+                <span class="notif-time">Yesterday</span>
+            </div>
+        </div>
+    </div>
+    <div id="extendModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                <h3>Extend Deadline</h3>
+                <button class="close-modal" id="closeExtendModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <p>Pick a new deadline for <strong id="modalTaskTitle">Task</strong></p>
+                <div class="date-picker-wrapper">
+                    <input type="date" id="modalDatePicker" class="custom-date-input">
+                    <div class="time-manual-wrapper custom-date-input" style="padding: 0 0.75rem;"> 
+                        <input type="number" id="modalTimeHour" min="1" max="12" value="5" placeholder="HH" class="time-part-input">
+                        <span class="time-colon">:</span>
+                        <input type="number" id="modalTimeMinute" min="0" max="59" value="00" placeholder="MM" class="time-part-input">
+                        <select id="modalTimePeriod" class="time-period-select">
+                            <option value="AM">AM</option>
+                            <option value="PM" selected>PM</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="quick-options">
+                    <button class="quick-btn" data-days="1">+1 Day</button>
+                    <button class="quick-btn" data-days="3">+3 Days</button>
+                    <button class="quick-btn" data-days="7">+1 Week</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="cancel-btn" id="cancelExtend">Cancel</button>
+                <button class="confirm-btn" id="confirmExtend">Confirm Extension</button>
+            </div>
+        </div>
+    </div>
+    <div id="teamModal" class="modal-overlay">
+        <div class="modal-content team-modal-content">
+            <div class="modal-header">
+                <div class="modal-icon team-icon"><i class="fa-solid fa-users"></i></div>
+                <h3>Team Members</h3>
+                <button class="close-modal" id="closeTeamModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="team-list" id="teamListContainer">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+    
+    <!-- Policy Acknowledgement Modal system -->
+    <div id="policyModal" class="modal-overlay">
+        <div class="modal-content policy-modal-content">
+            <div class="policy-container">
+                <!-- Sidebar Progress -->
+                <div class="policy-sidebar">
+                    <div class="policy-header-brand">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Compliance Hub</span>
+                    </div>
+                    <div class="policy-progress-wrapper">
+                        <div class="progress-info">
+                            <span id="policyStepText">1 of 3</span>
+                            <span id="policyProgressPercent">0%</span>
+                        </div>
+                        <div class="policy-progress-bar">
+                            <div class="policy-progress-fill" id="policyProgressFill"></div>
+                        </div>
+                    </div>
+                    <div class="policy-steps-list" id="policyStepsList">
+                        <!-- Populated by JS -->
+                    </div>
+                    
+                    <div class="hr-admin-controls" style="margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                        <button id="hrUploadBtn" class="upload-policy-btn">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Upload Policy
+                        </button>
+                        <button id="hrNotifBtn" class="upload-policy-btn" style="margin-top:0.5rem; background: rgba(255,255,255,0.1);">
+                            <i class="fa-solid fa-paper-plane"></i> Send Notification
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="policy-main">
+                    <div class="policy-header">
+                        <h2 id="policyTitleDisplay">Policy Title</h2>
+                        <div class="version-badge" id="policyVersionDisplay">v1.0</div>
+                        <button class="close-modal" id="closePolicyModal"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    
+                    <div class="policy-scroll-area" id="policyContentArea">
+                        <div class="policy-text-content" id="policyTextContent">
+                            <!-- Content goes here -->
+                        </div>
+                        <div id="scrollSentinel"></div>
+                    </div>
+
+                    <div class="policy-footer">
+                        <div class="scroll-warning" id="scrollWarning">
+                            <i class="fa-solid fa-arrows-up-down"></i> Please scroll to the bottom to read the full policy.
+                        </div>
+                        <div class="acceptance-wrapper disabled" id="acceptanceWrapper">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="policyAckCheckbox" disabled>
+                                <label for="policyAckCheckbox">I have read and understood the <strong><span id="policyNameLabel">Policy</span></strong>. I agree to abide by these terms.</label>
+                            </div>
+                            <div class="action-buttons">
+                                <button class="policy-btn secondary" id="skipPolicyBtn" style="display:none;">Skip</button>
+                                <button class="policy-btn primary" id="nextPolicyBtn" disabled>Accept & Continue</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Upload Modal -->
+    <div id="uploadPolicyModal" class="modal-overlay">
+        <div class="modal-content" style="max-width:31.25rem;">
+             <div class="modal-header">
+                <h3>Upload New Policy</h3>
+                <button class="close-modal" id="closeUploadModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group" style="margin-bottom: 1rem; flex-direction: column; align-items: start; gap: 0.5rem;">
+                    <label style="font-size: 0.85rem; font-weight: 600;">Policy Title</label>
+                    <input type="text" id="upPolicyTitle" placeholder="e.g. Data Security Policy" style="width: 100%; border: 1px solid #ddd; padding: 0.5rem; border-radius: 0.5rem;">
+                </div>
+                <div class="input-group" style="margin-bottom: 1rem; flex-direction: column; align-items: start; gap: 0.5rem;">
+                     <label style="font-size: 0.85rem; font-weight: 600;">Version</label>
+                    <input type="text" id="upPolicyVersion" placeholder="v1.0" style="width: 100%; border: 1px solid #ddd; padding: 0.5rem; border-radius: 0.5rem;">
+                </div>
+                <div class="input-group" style="margin-bottom: 1rem; flex-direction: column; align-items: start; gap: 0.5rem;">
+                     <label style="font-size: 0.85rem; font-weight: 600;">Policy Content</label>
+                    <textarea id="upPolicyContent" rows="6" placeholder="Enter full policy text here..." style="width: 100%; border: 1px solid #ddd; padding: 0.5rem; border-radius: 0.5rem; font-family: inherit; resize: vertical;"></textarea>
+                </div>
+                <button id="submitNewPolicy" class="add-btn" style="width: 100%; justify-content: center;">Upload Policy</button>
+            </div>
+        </div>
+    </div>
+    <div id="sendNotifModal" class="modal-overlay">
+        <div class="modal-content" style="max-width:31.25rem;">
+             <div class="modal-header">
+                <h3>Send Employee Notification</h3>
+                <button class="close-modal" id="closeNotifModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group" style="margin-bottom: 1rem; flex-direction: column; align-items: start; gap: 0.5rem;">
+                    <label style="font-size: 0.85rem; font-weight: 600;">Title</label>
+                    <input type="text" id="notifTitle" placeholder="e.g. System Maintenance" style="width: 100%; border: 1px solid #ddd; padding: 0.5rem; border-radius: 0.5rem;">
+                </div>
+                <div class="input-group" style="margin-bottom: 1rem; flex-direction: column; align-items: start; gap: 0.5rem;">
+                     <label style="font-size: 0.85rem; font-weight: 600;">Type</label>
+                     <select id="notifType" style="width: 100%; border: 1px solid #ddd; padding: 0.5rem; border-radius: 0.5rem;">
+                         <option value="info">General Information</option>
+                         <option value="warning">Warning / Alert</option>
+                         <option value="success">Success / Good News</option>
+                     </select>
+                </div>
+                <div class="input-group" style="margin-bottom: 1rem; flex-direction: column; align-items: start; gap: 0.5rem;">
+                     <label style="font-size: 0.85rem; font-weight: 600;">Message</label>
+                    <textarea id="notifMessage" rows="4" placeholder="Enter notification details..." style="width: 100%; border: 1px solid #ddd; padding: 0.5rem; border-radius: 0.5rem; font-family: inherit; resize: vertical;"></textarea>
+                </div>
+                <button id="submitNewNotif" class="add-btn" style="width: 100%; justify-content: center;">Send Notification</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Punch In Modal -->
+    <div id="punchInModal" class="modal-overlay">
+        <div class="modal-content" style="max-width:31.25rem;">
+            <div class="modal-header">
+                <div class="modal-icon" style="background:#eff6ff; color:#3b82f6;"><i class="fa-solid fa-camera"></i></div>
+                <h3>Punch In Verification</h3>
+                <button class="close-modal" id="closePunchInModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" style="text-align: center;">
+                <p style="margin-bottom: 20px; color: #555;">Please verify your location and take a picture to punch in.</p>
+                <div id="punchInStatus" style="display:none; margin-bottom: 15px; font-size: 0.9rem; font-weight: 600;"></div>
+                <video id="cameraPreview" autoplay playsinline style="width: 100%; height: 240px; object-fit: cover; transform: scaleX(-1); display: none; border-radius: 12px; margin-bottom: 15px; border: 2px solid #ddd; box-shadow: 0 4px 12px rgba(0,0,0,0.1);"></video>
+                <canvas id="cameraCanvas" style="display: none; width: 100%; height: 240px; object-fit: cover; border-radius: 12px; margin-bottom: 15px; border: 2px solid #ddd; box-shadow: 0 4px 12px rgba(0,0,0,0.1);"></canvas>
+                <button id="grantAccessBtn" class="add-btn" style="width: 100%; justify-content: center;">Grant Camera & Location Access</button>
+                <button id="clickPicBtn" class="add-btn" style="width: 100%; justify-content: center; display: none; background: #3b82f6;"><i class="fa-solid fa-camera" style="margin-right: 8px;"></i> Click Pic & Punch In</button>
+            </div>
+        </div>
+    </div>
+
+</html>
+
+

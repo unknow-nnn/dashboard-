@@ -1,0 +1,2392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard | Task Management</title>
+    <link rel="icon" href="data:image/x-icon;base64,">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* Fix for duplicate tick marks */
+        .task-check input[type="checkbox"] {
+            display: none;
+        }
+
+        /* Modern Scrollbar for animated panels */
+        .period-dropdown-animated::-webkit-scrollbar {
+            width: 6px;
+        }
+        .period-dropdown-animated::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .period-dropdown-animated::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .period-dropdown-animated::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        /* My Tasks Custom Scrollbar & Height for ~5 tasks */
+        #taskListContainer {
+            max-height: 480px !important;
+            overflow-y: auto !important;
+            padding-right: 8px;
+        }
+        #taskListContainer::-webkit-scrollbar {
+            width: 6px;
+        }
+        #taskListContainer::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        #taskListContainer::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        #taskListContainer::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Task Table Block Scrollbar */
+        #taskTableSection::-webkit-scrollbar {
+            width: 6px;
+        }
+        #taskTableSection::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.02);
+            border-radius: 4px;
+        }
+        #taskTableSection::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        #taskTableSection::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+
+        /* Increase KPI Cards Height Gracefully */
+        .stats-grid .stat-card {
+            min-height: 140px !important; /* Make cards uniformly taller without breaking layout */
+        }
+        
+        /* Task Details Auto Resizing Fix (Anti-Squish) */
+        #taskListContainer .task-item {
+            display: flex !important;
+            flex-direction: column !important;
+            padding: 1rem 1.25rem !important; 
+            margin-bottom: 0.85rem !important;
+            height: auto !important;
+            min-height: auto !important;
+            max-height: none !important;
+            flex-shrink: 0 !important; /* CRITICAL: Prevent flexbox from squishing the pill oval */
+            overflow: visible !important;
+            max-width: 100% !important;
+        }
+        #taskListContainer .task-card-inner {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: wrap !important; /* Allow elements to wrap on small screens */
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 1rem 0.5rem !important; 
+            width: 100% !important;
+            height: auto !important; 
+            min-height: 0 !important;
+            padding: 0 !important;
+            box-sizing: border-box !important;
+            flex-shrink: 1 !important;
+            max-width: 100% !important;
+        }
+        #taskListContainer .task-card-left {
+            min-width: 0 !important; /* Allow shrinking below min-content */
+            flex: 1 1 50% !important; 
+            display: flex !important;
+            align-items: flex-start !important;
+            gap: 0.75rem !important;
+            flex-shrink: 1 !important;
+            max-width: 100% !important;
+            word-break: break-word !important;
+        }
+        #taskListContainer .task-check {
+            flex-shrink: 0 !important;
+            margin-top: 0.2rem !important;
+        }
+        #taskListContainer .task-content {
+            min-width: 0 !important;
+            flex: 1 1 auto !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            flex-shrink: 1 !important;
+        }
+        #taskListContainer .task-content h4 {
+            white-space: normal !important;
+            word-wrap: break-word !important;
+            word-break: break-word !important;
+            font-size: 1rem !important;
+            line-height: 1.3 !important;
+            margin-bottom: 0.3rem !important;
+            max-width: 100% !important;
+        }
+        #taskListContainer .task-content p {
+            white-space: normal !important;
+            word-wrap: break-word !important;
+            word-break: break-word !important;
+            font-size: 0.85rem !important;
+            color: #64748b !important;
+            line-height: 1.4 !important;
+            max-width: 100% !important;
+        }
+        #taskListContainer .task-card-right {
+            flex: 1 0 auto !important; 
+            display: flex !important;
+            flex-direction: row !important; 
+            align-items: center !important;
+            justify-content: flex-end !important;
+            gap: 0.5rem !important;
+            flex-wrap: wrap !important;
+            flex-shrink: 0 !important;
+        }
+        #taskListContainer .task-actions {
+            display: flex !important;
+            flex-direction: row !important; 
+            gap: 0.4rem !important;
+            align-items: center !important;
+            margin-top: 0 !important;
+            opacity: 1 !important; 
+            visibility: visible !important;
+            flex-shrink: 0 !important;
+        }
+        
+        /* Time Badge Styling */
+        #taskListContainer .time {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 0.4rem !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 6px !important;
+            padding: 0.35rem 0.6rem !important;
+            background: #ffffff !important;
+            font-size: 0.8rem !important;
+            font-weight: 600 !important;
+            color: #334155 !important;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02) !important;
+        }
+
+        /* KPI Progress Adjustments */
+        .task-progress-container {
+            margin-bottom: 1.5rem !important;
+            padding: 0.5rem 0 !important;
+        }
+        .task-progress-header {
+            margin-bottom: 0.75rem !important;
+        }
+        .progress-text-badge {
+            font-size: 0.95rem !important;
+            padding: 0.4rem 0.75rem !important;
+            border-radius: 20px !important;
+        }
+        #progressPercentage {
+            font-size: 1.05rem !important;
+            font-weight: 700 !important;
+        }
+        .progress-bar {
+            height: 10px !important; /* slightly thicker */
+            border-radius: 10px !important;
+        }
+        .task-progress-fill {
+            border-radius: 10px !important;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+        :root {
+            /* Premium Midnight Glass Theme */
+            --glass-bg: rgba(15, 23, 42, 0.95); /* Elegant dark slate with slight transparency */
+            --glass-border: rgba(255, 255, 255, 0.06);
+            --glass-blur: blur(20px);
+            
+            --sb-text-main: #f8fafc; /* Crisp white text */
+            --sb-text-muted: #94a3b8; /* Cool gray for unselected items */
+            
+            --sb-hover-bg: rgba(255, 255, 255, 0.04);
+            --sb-active-bg: linear-gradient(90deg, rgba(59, 130, 246, 0.15) 0%, transparent 100%);
+            
+            --font-family: 'Inter', sans-serif;
+            --sb-transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Demo Background purely to show off the glass effect */
+        
+
+        /* === Container Outline and Shadow === */
+        .sidebar {
+            width: 280px;
+            height: calc(100vh - 32px);
+            margin: 16px 0 16px 16px;
+            position: sticky;
+            top: 0; /* Updated to 0 to prevent extra scroll */
+            align-self: flex-start; /* Required for sticky inside flexbox */
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur); /* Safari Support */
+            border: 1px solid var(--glass-border);
+            border-radius: 24px; /* Curves */
+            display: flex;
+            flex-direction: column;
+            box-shadow: 12px 0 40px rgba(0, 0, 0, 0.08), inset 1px 0 0 rgba(255, 255, 255, 0.05);
+            z-index: 100;
+            transition: width 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            flex-shrink: 0;
+        }
+
+        /* Collapsed State Dimensions */
+        .sidebar.collapsed {
+            width: 88px;
+        }
+
+        /* === Toggle Button on the Right Edge === */
+        .toggle-btn {
+            position: absolute;
+            top: 24px;
+            right: -14px;
+            width: 28px;
+            height: 28px;
+            background: #1e293b;
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--sb-text-muted);
+            cursor: pointer;
+            z-index: 100;
+            transition: var(--sb-transition);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .toggle-btn:hover {
+            color: var(--sb-text-main);
+            transform: scale(1.1);
+            background: #3b82f6;
+            color: #ffffff;
+            border-color: #3b82f6;
+        }
+        
+        .toggle-icon {
+            font-size: 0.7rem;
+            transition: transform 0.4s;
+        }
+        .sidebar.collapsed .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        /* === Header Profile Info === */
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 24px;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .brand-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.3), 0 4px 12px rgba(0,0,0,0.4);
+            flex-shrink: 0;
+            overflow: hidden;
+            position: relative;
+            padding: 4px;
+        }
+
+        .header-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            transition: opacity 0.3s;
+        }
+        .sidebar.collapsed .header-text {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .header-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--sb-text-main);
+            letter-spacing: -0.01em;
+        }
+        .header-subtitle {
+            font-size: 0.7rem;
+            color: var(--sb-text-muted);
+        }
+
+        /* === Sticky "New Project" Glass Button === */
+        .action-container {
+            padding: 0 24px 20px;
+        }
+        .action-btn {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            border-radius: 14px;
+            padding: 12px 0;
+            color: var(--sb-text-main);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: var(--sb-transition);
+            white-space: nowrap;
+            overflow: hidden;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+        
+        /* Collapsed button styling */
+        .sidebar.collapsed .action-container {
+            padding: 0 16px 20px;
+        }
+        .sidebar.collapsed .action-btn {
+            border-radius: 14px;
+            padding: 12px;
+            justify-content: center;
+            width: 46px; /* Match width of icons */
+            margin: 0 auto;
+        }
+        .sidebar.collapsed .btn-text {
+            display: none;
+        }
+
+        /* Scrollable Navigation */
+        .sidebar-nav {
+            flex: 1;
+            padding: 0 16px 20px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .sidebar-nav::-webkit-scrollbar { width: 0px; }
+
+
+        /* === Menu Items === */
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--sb-text-muted);
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: var(--sb-transition);
+            position: relative;
+            white-space: nowrap;
+            /* group for tooltip hover */
+        }
+
+        .menu-item:hover, .menu-item.active {
+            color: var(--sb-text-main);
+            background-color: var(--sb-hover-bg);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+        
+        /* Subtle left glowing border for active items */
+        .menu-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 20%;
+            height: 60%;
+            width: 3px;
+            background: #3b82f6;
+            border-radius: 0 4px 4px 0;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+
+        /* Icons */
+        .menu-icon {
+            width: 20px;
+            font-size: 1.05rem;
+            text-align: center;
+            flex-shrink: 0;
+            transition: var(--sb-transition);
+        }
+
+        .menu-text {
+            margin-left: 16px;
+            transition: opacity 0.3s;
+        }
+        .sidebar.collapsed .menu-text {
+            opacity: 0;
+            display: none; /* Hide from layout when collapsed */
+        }
+
+        /* Section Titles */
+        .menu-title {
+            margin: 16px 0 8px 14px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            transition: opacity 0.3s;
+            white-space: nowrap;
+        }
+        
+        .sidebar.collapsed .menu-title {
+            opacity: 0;
+            height: 0;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Notification Dot */
+        .notif-dot {
+            position: absolute;
+            top: 10px;
+            left: 26px; /* Adjusted for icon */
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #a3e635; /* Lime green dot */
+            border: 2px solid #2a2a2a;
+            box-shadow: 0 0 8px rgba(163, 230, 53, 0.5);
+        }
+
+        /* Billing Badge from image */
+        .badge {
+            margin-left: auto;
+            border: 1px solid rgba(163, 230, 53, 0.3);
+            color: #a3e635;
+            padding: 2px 8px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            border-radius: 4px;
+            letter-spacing: 0.02em;
+            background: rgba(163, 230, 53, 0.05);
+            transition: opacity 0.3s;
+        }
+        
+        .sidebar.collapsed .badge {
+            opacity: 0;
+            display: none;
+        }
+
+        /* Status indicator under collapsed icons */
+        .sidebar.collapsed .menu-item {
+            justify-content: center;
+            padding: 12px 0;
+            width: 48px;
+            margin: 0 auto 4px auto;
+        }
+        .sidebar.collapsed .menu-icon {
+            margin: 0;
+        }
+
+        /* === Tooltip for Collapsed State === */
+        .tooltip {
+            position: absolute;
+            left: calc(100% + 20px);
+            top: 50%;
+            transform: translateY(-50%) translateX(-10px);
+            background: #1e293b;
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            white-space: nowrap;
+            z-index: 100;
+        }
+        .tooltip::before {
+            content: '';
+            position: absolute;
+            left: -4px;
+            top: 50%;
+            transform: translateY(-50%) rotate(45deg);
+            width: 8px;
+            height: 8px;
+            background: #1e293b;
+        }
+
+        .sidebar.collapsed .menu-item:hover .tooltip,
+        .sidebar.collapsed .action-btn:hover .tooltip {
+            opacity: 1;
+            transform: translateY(-50%) translateX(0);
+        }
+
+        /* Sign out button */
+        .menu-item-logout {
+            margin-top: auto;
+            color: #ef4444; /* Matches red scheme from user image */
+        }
+        .menu-item-logout:hover {
+            color: #fca5a5;
+            background-color: rgba(239, 68, 68, 0.1);
+            box-shadow: inset 0 1px 0 rgba(239, 68, 68, 0.1);
+        }
+
+        /* Spacer divider */
+        .divider {
+            height: 1px;
+            background: var(--glass-border);
+            margin: 16px;
+        }
+        .sidebar.collapsed .divider {
+            margin: 16px 8px;
+            width: 32px;
+            align-self: center;
+        }
+
+        /* === Responsive Auto Adjustments === */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 88px; /* Auto-collapse dimension */
+            }
+            .sidebar:not(.collapsed) {
+                /* If they purposefully expand it, it overlays */
+                position: fixed;
+                height: calc(100vh - 32px);
+                margin: 16px;
+                width: 280px;
+                box-shadow: 0 0 50px rgba(0,0,0,0.8);
+            }
+        }
+
+        @media (max-width: 768px) {
+            /* Hide sidebar off-screen by default on mobile */
+            .sidebar {
+                position: fixed;
+                left: -320px; /* fully off-screen (width + margin) */
+                top: 0;
+                margin: 12px 0 12px 12px;
+                width: 280px;
+                height: calc(100vh - 24px);
+                border-radius: 24px;
+                transition: left 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+                z-index: 1010;
+            }
+            .sidebar.mobile-open {
+                left: 0; /* slide in */
+            }
+            /* Hide the sidebar-internal toggle on mobile */
+            .toggle-btn {
+                display: none;
+            }
+            /* Show hamburger button embedded in header */
+            .mobile-hamburger-btn {
+                display: flex !important;
+            }
+            /* Overlay to close sidebar when tapping outside */
+            .mobile-sidebar-overlay {
+                display: block;
+            }
+            .mobile-sidebar-overlay.active {
+                opacity: 1;
+                pointer-events: all;
+            }
+            /* Reduce header padding so hamburger fits */
+            .custom-header {
+                padding-left: 0.75rem;
+            }
+        }
+
+        /* Mobile hamburger button embedded in header — hidden on desktop */
+        .mobile-hamburger-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            font-size: 1rem;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.2s;
+            backdrop-filter: blur(8px);
+        }
+        .mobile-hamburger-btn:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        /* Overlay behind sidebar on mobile */
+        .mobile-sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            z-index: 1005;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            backdrop-filter: blur(2px);
+        }
+</style>
+</head>
+<body class="el-1">
+    <!-- Mobile Sidebar Overlay -->
+    <div class="mobile-sidebar-overlay" id="mobileSidebarOverlay"></div>
+
+    <div class="dashboard-container el-426">
+        <aside class="sidebar collapsed" id="appSidebar">
+        
+        <!-- Sidebar Right Toggle Attached To Outline -->
+        <button class="toggle-btn" id="sidebarToggleBtn">
+            <i class="fa-solid fa-chevron-left toggle-icon"></i>
+        </button>
+
+        <!-- Header -->
+        <div class="sidebar-header">
+            <div class="brand-logo">
+                <img src="https://raw.githubusercontent.com/aaadityapal/connect/refs/heads/main/images/logo.png" alt="Logo" style="width:36px;height:36px;object-fit:contain;border-radius:6px;">
+            </div>
+            <div class="header-text">
+                <span class="header-title">Design awesome</span>
+                <span class="header-subtitle">design.awesome@gmail.com</span>
+            </div>
+        </div>
+
+
+
+        <!-- Navigation -->
+        <div class="sidebar-nav">
+            
+            <div class="menu-title">Main</div>
+            <a href="#" class="menu-item active">
+                <i class="fa-solid fa-house menu-icon"></i>
+                <span class="menu-text">Dashboard</span>
+                <div class="tooltip">Dashboard</div>
+            </a>
+
+            <div class="menu-title">Personal</div>
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-user-tie menu-icon"></i>
+                <span class="menu-text">My Profile</span>
+                <div class="tooltip">My Profile</div>
+            </a>
+
+            <div class="menu-title">Leave & Expenses</div>
+            <a href="#" class="menu-item">
+                <i class="fa-regular fa-calendar-alt menu-icon"></i>
+                <span class="menu-text">Apply Leave</span>
+                <div class="tooltip">Apply Leave</div>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-receipt menu-icon"></i>
+                <span class="menu-text">Travel Expenses</span>
+                <div class="tooltip">Travel Expenses</div>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-clock-rotate-left menu-icon"></i>
+                <span class="menu-text">Overtime</span>
+                <div class="tooltip">Overtime</div>
+            </a>
+
+            <div class="menu-title">Work</div>
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-box menu-icon"></i>
+                <span class="menu-text">Projects</span>
+                <div class="tooltip">Projects</div>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-bullhorn menu-icon"></i>
+                <span class="menu-text">Site Updates</span>
+                <div class="tooltip">Site Updates</div>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-check-square menu-icon"></i>
+                <span class="menu-text">My Tasks</span>
+                <div class="tooltip">My Tasks</div>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-file-invoice menu-icon"></i>
+                <span class="menu-text">Work Sheet & Attendance</span>
+                <div class="tooltip">Work Sheet & Attendance</div>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-chart-line menu-icon"></i>
+                <span class="menu-text">Performance Analytics</span>
+                <div class="tooltip">Performance Analytics</div>
+            </a>
+
+            <div class="menu-title">System</div>
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-gear menu-icon"></i>
+                <span class="menu-text">Settings</span>
+                <div class="tooltip">Settings</div>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="fa-regular fa-circle-question menu-icon"></i>
+                <span class="menu-text">Help & Support</span>
+                <div class="tooltip">Help & Support</div>
+            </a>
+
+            <a href="#" class="menu-item menu-item-logout">
+                <i class="fa-solid fa-power-off menu-icon"></i>
+                <span class="menu-text">Logout</span>
+                <div class="tooltip">Logout</div>
+            </a>
+
+        </div>
+
+    </aside>
+        <main class="main-content el-427">
+            <header class="custom-header el-428">
+                <div class="header-left el-429" style="display:flex;align-items:center;gap:0.75rem;">
+                    <!-- Hamburger: Only visible on mobile, embedded in header -->
+                    <button class="mobile-hamburger-btn" id="mobileMenuBtn" aria-label="Open sidebar">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div>
+                        <div class="header-user-info el-430">
+                        <div class="header-icon-orange el-431">
+                            <i class="fa-solid fa-layer-group el-432"></i>
+                        </div>
+                        <div class="header-greeting el-433">
+                            <span class="greeting-text el-434">Good Afternoon ,</span>
+                            <span class="greeting-name el-435">Mr. Mayank Pal</span>
+                        </div>
+                        </div>
+                        <div class="header-datetime el-436">
+                        <div class="datetime-item el-437">
+                            <i class="fa-solid fa-calendar-days el-438"></i>
+                            <span id="currentDate" class="el-15">Friday, 2026-02-20</span>
+                        </div>
+                        <span class="datetime-separator el-439">|</span>
+                        <div class="datetime-item el-440">
+                            <i class="fa-regular fa-clock el-441"></i>
+                            <span id="currentTime" class="el-19">3:19:40 PM</span>
+                            <span class="timezone el-442">IST</span>
+                        </div>
+                    </div> <!-- close wrapper div -->
+                </div>
+                
+                <div class="header-middle el-443">
+                    <div class="shift-timer el-444" id="shiftTimerContainer">
+                        <i class="fa-solid fa-hourglass-half el-445" id="shiftTimerIcon"></i>
+                        <span class="el-24"><span id="shiftTextLabel">Shift ends in:</span> <span id="shiftTimer" class="el-25">05:01:38</span></span>
+                    </div>
+                </div>
+                
+                <div class="header-right el-446">
+                    <button class="punch-btn punch-in-state el-447" id="punchBtn">
+                        <i class="fa-solid fa-right-to-bracket el-448" id="punchIcon"></i> <span id="punchText" class="el-29">Punch In</span>
+                    </button>
+                    
+                    <button class="icon-btn header-notif-btn el-449" id="notifBtn">
+                        <i class="fa-solid fa-bell el-450"></i>
+                        <span class="badge el-451" id="notifBadge">5</span>
+                    </button>
+                    
+                    <div class="header-profile el-452" id="profileDropdownContainer">
+                        <div class="profile-avatar el-453" id="profileAvatarBtn">
+                            <i class="fa-solid fa-user el-454"></i>
+                        </div>
+                        <button class="profile-refresh-btn el-455">
+                            <i class="fa-solid fa-rotate el-456"></i>
+                        </button>
+                        
+                        <!-- Profile Dropdown Menu -->
+                        <div class="profile-dropdown-menu el-457" id="profileDropdownMenu">
+                            <a href="#" class="profile-dropdown-item el-458">
+                                <i class="fa-solid fa-user-circle el-459"></i> Profile
+                            </a>
+                            <a href="#" class="profile-dropdown-item el-460">
+                                <i class="fa-solid fa-key el-461"></i> Change Password
+                            </a>
+                            <div class="profile-dropdown-divider el-462"></div>
+                            <a href="#" class="profile-dropdown-item logout-item el-463">
+                                <i class="fa-solid fa-sign-out-alt el-464"></i> Log Out
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+
+
+            <div class="split-layout el-465">
+                <section class="project-overview-section el-466">
+                    <section class="stats-grid el-467">
+                        <a href="#" class="stat-card el-468">
+                            <div class="icon-box purple el-469"><i class="fa-solid fa-clipboard-list el-470"></i></div>
+                            <div class="stat-info el-471">
+                                <h3 class="el-53">Tasks</h3>
+                                <div class="stat-value el-472">10/20 <span class="el-55">Pending</span></div>
+                                <div class="stat-trend positive el-473">
+                                    <i class="fa-solid fa-arrow-trend-up el-474"></i>
+                                    <span class="el-58">+12% vs last month</span>
+                                </div>
+                            </div>
+                        </a>
+                        <a href="#" class="stat-card el-475">
+                            <div class="icon-box orange el-476"><i class="fa-solid fa-check-double el-477"></i></div>
+                            <div class="stat-info el-478">
+                                <h3 class="el-63">Completed</h3>
+                                <div class="stat-value el-479">10 <span class="el-65">Done</span></div>
+                                <div class="stat-trend positive el-480">
+                                    <i class="fa-solid fa-arrow-trend-up el-481"></i>
+                                    <span class="el-68">+15% vs last week</span>
+                                </div>
+                            </div>
+                        </a>
+                        <a href="#" class="stat-card el-482">
+                            <div class="icon-box blue el-483"><i class="fa-solid fa-chart-line el-484"></i></div>
+                            <div class="stat-info el-485">
+                                <h3 class="el-73">Week Efficiency</h3>
+                                <div class="stat-value el-486">92%</div>
+                                <div class="stat-footer-row el-487">
+                                    <div class="stat-trend positive el-488">
+                                        <i class="fa-solid fa-arrow-trend-up el-489"></i>
+                                        <span class="el-78">+5% Productivity</span>
+                                    </div>
+                                    <div class="stat-bottom-right el-490"><i class="fa-solid fa-clock-rotate-left el-491"></i> L.W. 87%</div>
+                                </div>
+                            </div>
+                        </a>
+        
+                    </section>
+                    <!-- Filters removed to match screenshot -->
+
+
+                    
+
+                    <!-- Calendar View -->
+                    <div class="calendar-view-container el-492" id="calendarViewContainer">
+                        <!-- Unified Header -->
+                        <div class="el-82">
+                            <h2 class="el-83">Calendar</h2>
+                            
+                            <div class="el-84">
+                                <div class="calendar-nav el-493">
+                                    <button id="prevMonthBtn" class="el-86"><i class="fa-solid fa-chevron-left el-494"></i></button>
+                                    <button id="nextMonthBtn" class="el-88"><i class="fa-solid fa-chevron-right el-495"></i></button>
+                                </div>
+                                <h3 id="currentMonthDisplay" class="el-90">October 2026</h3>
+                            </div>
+                        </div>
+
+                        <div class="calendar-grid headers el-496">
+                            <div class="day-header el-497">Sun</div>
+                            <div class="day-header el-498">Mon</div>
+                            <div class="day-header el-499">Tue</div>
+                            <div class="day-header el-500">Wed</div>
+                            <div class="day-header el-501">Thu</div>
+                            <div class="day-header el-502">Fri</div>
+                            <div class="day-header el-503">Sat</div>
+                        </div>
+                        <div class="calendar-grid el-504" id="calendarGrid">
+                            <!-- JS Populated -->
+                        </div>
+
+                        <!-- Calendar Color Legend -->
+                        <div class="calendar-legend" style="display: flex; gap: 1rem; align-items: center; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap; padding-top: 1.5rem; border-top: 1px solid rgba(0,0,0,0.05);">
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <div style="width: 12px; height: 12px; border-radius: 50%; background: #000;"></div>
+                                <span style="font-size: 0.8rem; color: #555; font-weight: 500;">Today</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <div style="width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(135deg, rgba(59, 130, 246, 0.4), rgba(139, 92, 246, 0.4)); border: 1px solid rgba(99, 102, 241, 0.8);"></div>
+                                <span style="font-size: 0.8rem; color: #555; font-weight: 500;">Tasks Scheduled</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <div style="font-size: 0.85rem; color: var(--primary-color); font-weight: 700;">15</div>
+                                <span style="font-size: 0.8rem; color: #555; font-weight: 500;">Holiday</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <div style="width: 12px; height: 12px; border-radius: 50%; background: transparent; position: relative;">
+                                    <div style="width: 4px; height: 4px; background: #2563eb; border-radius: 50%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);"></div>
+                                </div>
+                                <span style="font-size: 0.8rem; color: #555; font-weight: 500;">Monthly Meeting</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Schedule Overview (Replaced with scrollable dynamic timeline wrapper) -->
+                    <div class="stat-card el-505">
+                        <div class="el-101">
+                            <h2 class="el-102">My Schedule</h2>
+                            <div class="el-103">
+                                <button id="scrollScheduleLeft" class="el-104"><i class="fa-solid fa-chevron-left el-506"></i></button>
+                                <button id="scrollScheduleRight" class="el-106"><i class="fa-solid fa-chevron-right el-507"></i></button>
+                            </div>
+                        </div>
+                        <div id="scheduleScrollWrapper" style="overflow-x: auto; overflow-y: hidden; width: 100%; margin-top: 0.5rem;" class="schedule-scroll-wrapper">
+                            <div class="schedule-timeline-container el-508" style="position: relative; min-width: max-content;">
+                                <!-- Timeline Headers -->
+                                <div id="timelineHeaders" style="position: relative;"></div>
+                                <!-- Grid Lines -->
+                                <div id="timelineGrid"></div>
+                                <!-- Timeline Events Area -->
+                                <div id="timelineEvents"></div>
+                                <!-- Current Time Indicator Line -->
+                                <div id="currentTimeIndicator"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Team Schedule -->
+                    <div class="stat-card el-505" style="margin-top: 1rem;">
+                        <div class="el-101" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <h2 class="el-102" style="margin: 0;">Team Schedule</h2>
+                                <!-- Zoom Controls -->
+                                <div style="display: flex; align-items: center; gap: 0.5rem; background: #f1f5f9; padding: 0.2rem; border-radius: 0.5rem; border: 1px solid var(--border-color);">
+                                    <button id="teamZoomOutBtn" title="Zoom Out" style="padding: 0.3rem 0.6rem; background: transparent; border: none; font-size: 0.85rem; cursor: pointer; color: var(--text-muted); border-radius: 0.3rem;"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                                    <span id="teamZoomLevelText" style="font-size: 0.8rem; font-weight: 600; padding: 0 0.5rem; min-width: 50px; text-align: center; color: var(--text-main);">Day</span>
+                                    <button id="teamZoomInBtn" title="Zoom In" style="padding: 0.3rem 0.6rem; background: transparent; border: none; font-size: 0.85rem; cursor: pointer; color: var(--text-muted); border-radius: 0.3rem;"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                                </div>
+                            </div>
+                            <div class="el-103">
+                                <button id="teamScrollScheduleLeft" class="el-104"><i class="fa-solid fa-chevron-left el-506"></i></button>
+                                <button id="teamScrollScheduleRight" class="el-106"><i class="fa-solid fa-chevron-right el-507"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- 30% / 70% Split Layout -->
+                        <div style="display: flex; gap: 1.5rem; margin-top: 1rem; align-items: flex-start;">
+                            
+                            <!-- 70% Schedule Timeline Area -->
+                            <div style="width: 70%; overflow: hidden;">
+                                <div id="teamScheduleScrollWrapper" style="overflow-x: auto; overflow-y: hidden; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.75rem;" class="schedule-scroll-wrapper">
+                                    <div class="schedule-timeline-container el-508" style="position: relative; min-width: max-content; padding-top: 0;">
+                                        <!-- Timeline Headers -->
+                                        <div id="teamTimelineHeaders" style="position: relative;"></div>
+                                        <!-- Grid Lines -->
+                                        <div id="teamTimelineGrid"></div>
+                                        <!-- Timeline Events Area -->
+                                        <div id="teamTimelineEvents"></div>
+                                        <!-- Current Time Indicator Line -->
+                                        <div id="teamCurrentTimeIndicator"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 30% Hierarchy Area -->
+                            <div style="width: 30%; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem; flex-shrink: 0; min-height: 16rem;">
+                                <h3 style="font-size: 0.95rem; font-weight: 700; color: #1e293b; margin: 0 0 0.5rem 0; display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fa-solid fa-sitemap" style="color: var(--primary-color);"></i> Team Hierarchy
+                                </h3>
+                                <ul style="list-style: none; padding-left: 0; margin: 0; font-size: 0.85rem; color: #475569;">
+                                    <li style="margin-bottom: 0.5rem;">
+                                        <div style="display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: #0f172a;">
+                                            <i class="fa-solid fa-user-tie"></i> Manager John
+                                        </div>
+                                        <ul style="list-style: none; padding-left: 1.25rem; margin-top: 0.5rem; border-left: 1px dashed #cbd5e1; margin-left: 0.4rem;">
+                                            <li style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                                                <div style="width: 12px; height: 1px; background: #cbd5e1;"></div>
+                                                <img src="https://ui-avatars.com/api/?name=Dhruv&background=3b82f6&color=fff&rounded=true&size=32" style="width: 20px; height: 20px; border-radius: 50%;"> Dhruv
+                                            </li>
+                                            <li style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                                                <div style="width: 12px; height: 1px; background: #cbd5e1;"></div>
+                                                <img src="https://ui-avatars.com/api/?name=Nikhil&background=ef4444&color=fff&rounded=true&size=32" style="width: 20px; height: 20px; border-radius: 50%;"> Nikhil
+                                            </li>
+                                            <li style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                                                <div style="width: 12px; height: 1px; background: #cbd5e1;"></div>
+                                                <img src="https://ui-avatars.com/api/?name=Aditya&background=10b981&color=fff&rounded=true&size=32" style="width: 20px; height: 20px; border-radius: 50%;"> Aditya
+                                            </li>
+                                            <li style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                                                <div style="width: 12px; height: 1px; background: #cbd5e1;"></div>
+                                                <img src="https://ui-avatars.com/api/?name=Priya&background=f59e0b&color=fff&rounded=true&size=32" style="width: 20px; height: 20px; border-radius: 50%;"> Priya
+                                            </li>
+                                            <li style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                                                <div style="width: 12px; height: 1px; background: #cbd5e1;"></div>
+                                                <img src="https://ui-avatars.com/api/?name=Priti&background=8b5cf6&color=fff&rounded=true&size=32" style="width: 20px; height: 20px; border-radius: 50%;"> Priti
+                                            </li>
+                                            <li style="display: flex; align-items: center; gap: 0.5rem;">
+                                                <div style="width: 12px; height: 1px; background: #cbd5e1;"></div>
+                                                <img src="https://ui-avatars.com/api/?name=Neha&background=ec4899&color=fff&rounded=true&size=32" style="width: 20px; height: 20px; border-radius: 50%;"> Neha
+                                            </li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Team Schedule Legend -->
+                        <div id="teamScheduleLegendContainer" class="team-schedule-legend" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(0,0,0,0.05);">
+                        </div>
+                    </div>
+
+                    <!-- Task List Table (Moved into left column for better gap alignment) -->
+                    <div class="stat-card el-509 flex-fill" id="taskTableSection" style="max-height: 600px; overflow-y: auto;">
+                        <!-- Table Header Controls -->
+                        <div class="task-list-header-wrapper" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+                            <div style="flex: 1; min-width: 120px;">
+                                <h2 class="el-117" style="margin: 0;">Task List</h2>
+                            </div>
+
+                            <div class="el-118" style="flex: 1; justify-content: flex-end; display: flex; align-items: center; gap: 0.6rem; overflow: visible;">
+                                <div class="el-119">
+                                    <i class="fa-solid fa-magnifying-glass el-510"></i>
+                                    <input type="text" id="taskSearchInput" placeholder="Search" class="el-121">
+                                </div>
+                                <div class="tl-dropdown-wrapper el-122">
+                                    <button id="taskFilterBtn" class="tl-action-btn el-123">
+                                        <i class="fa-solid fa-sliders tl-btn-icon el-511"></i>
+                                        <span>Filter</span>
+                                        <i class="fa-solid fa-chevron-down tl-chevron" id="filterChevron"></i>
+                                    </button>
+                                    <div id="filterDropdown" class="tl-dropdown-panel el-125" style="max-height: 180px; overflow-y: auto;">
+                                        <div class="tl-panel-header">Filter by Status</div>
+                                        <div class="tl-dropdown-option tl-option-active el-512 filter-option" data-status="All">
+                                            <span class="tl-dot" style="background:#6366f1"></span>
+                                            <span>All Tasks</span>
+                                            <i class="fa-solid fa-check tl-checkmark"></i>
+                                        </div>
+                                        <div class="tl-dropdown-option el-513 filter-option" data-status="In progress">
+                                            <span class="tl-dot" style="background:#f59e0b"></span>
+                                            <span>In Progress</span>
+                                            <i class="fa-solid fa-check tl-checkmark"></i>
+                                        </div>
+                                        <div class="tl-dropdown-option el-514 filter-option" data-status="Pending">
+                                            <span class="tl-dot" style="background:#ef4444"></span>
+                                            <span>Pending</span>
+                                            <i class="fa-solid fa-check tl-checkmark"></i>
+                                        </div>
+                                        <div class="tl-dropdown-option filter-option" data-status="Other">
+                                            <span class="tl-dot" style="background:#94a3b8"></span>
+                                            <span>Other</span>
+                                            <i class="fa-solid fa-check tl-checkmark" style="display: none;"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tl-dropdown-wrapper el-129">
+                                    <button id="taskSortBtn" class="tl-action-btn el-130">
+                                        <i class="fa-solid fa-arrow-down-short-wide tl-btn-icon el-515"></i>
+                                        <span>Sort By</span>
+                                        <i class="fa-solid fa-chevron-down tl-chevron" id="sortChevron"></i>
+                                    </button>
+                                    <div id="sortDropdown" class="tl-dropdown-panel el-132">
+                                        <div class="tl-panel-header">Sort by</div>
+                                        <div class="tl-dropdown-option el-516" data-sort="Priority">
+                                            <span class="tl-dot" style="background:#d70018"></span>
+                                            <span>Priority</span>
+                                            <i class="fa-solid fa-check tl-checkmark"></i>
+                                        </div>
+                                        <div class="tl-dropdown-option el-517" data-sort="DueDate">
+                                            <span class="tl-dot" style="background:#3b82f6"></span>
+                                            <span>Due Date</span>
+                                            <i class="fa-solid fa-check tl-checkmark"></i>
+                                        </div>
+                                        <div class="tl-dropdown-option el-518" data-sort="Status">
+                                            <span class="tl-dot" style="background:#10b981"></span>
+                                            <span>Status</span>
+                                            <i class="fa-solid fa-check tl-checkmark"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                                
+                        <div class="el-136 flex-fill" id="myDailyTasksSection">
+                            <table class="el-137" style="width: 100%; border-collapse: separate; border-spacing: 0 12px; table-layout: fixed;">
+                                <thead class="el-138">
+                                    <tr class="el-139">
+                                        <th class="el-141" style="vertical-align: middle; text-align: left; width: 15%; padding-left: 16px;">Priority</th>
+                                        <th class="el-140" style="vertical-align: middle; text-align: left; width: 19%; padding-left: 8px;">Task</th>
+                                        <th class="el-143" style="vertical-align: middle; width: 14%;">Team Involved</th>
+                                        <th style="padding: 0; background: #f8fafc; width: 20%;">
+                                            <div style="text-align:center; font-weight: 700; padding: 6px 0; color: #334155;">Target</div>
+                                            <div style="display:flex; font-size: 0.75rem; font-weight: 600; color: #64748b; border-top: 1px solid #e2e8f0;">
+                                                <span style="flex: 1; text-align: center; padding: 4px;">Date</span>
+                                                <span style="flex: 1; text-align: center; border-left: 1px solid #e2e8f0; padding: 4px;">Time</span>
+                                            </div>
+                                        </th>
+                                        <th style="padding: 0; background: #f8fafc; width: 20%;">
+                                            <div style="text-align:center; font-weight: 700; padding: 6px 0; color: #334155;">Completion</div>
+                                            <div style="display:flex; font-size: 0.75rem; font-weight: 600; color: #64748b; border-top: 1px solid #e2e8f0;">
+                                                <span style="flex: 1; text-align: center; padding: 4px;">Date</span>
+                                                <span style="flex: 1; text-align: center; border-left: 1px solid #e2e8f0; padding: 4px;">Time</span>
+                                            </div>
+                                        </th>
+                                        <th style="vertical-align: middle; text-align:center; width: 6%;">Task Report</th>
+                                        <th style="vertical-align: middle; text-align:center; width: 6%;">Task Perf.</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="taskListTableBody" class="el-146">
+                                    <tr class="task-list-row el-519" data-task-name="Finalize Presentation Slides" data-task-priority="High" data-task-date="February 12, 2025" data-task-time="09:00 PM" data-task-status="In progress" style="box-shadow: 0 2px 10px rgba(0,0,0,0.04); background: linear-gradient(to right, rgba(239, 68, 68, 0.08) 0%, #ffffff 40%); border-radius: 8px;">
+                                        <td class="el-149" style="text-align: left; padding: 12px 16px; border-left: 4px solid #ef4444; border-top-left-radius: 8px; border-bottom-left-radius: 8px;">
+                                            <span class="atl-priority-badge high" style="display: inline-block; color: #ef4444; background: rgba(239, 68, 68, 0.15); padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 0.75rem;"><i class="fa-solid fa-flag"></i> HIGH</span>
+                                        </td>
+                                        <td class="el-148" style="white-space: normal; word-wrap: break-word; padding: 12px 8px; font-weight: 500; color: #475569;">Finalize Presentation Slides</td>
+                                        <td class="el-153">
+                                            <div class="el-154">
+                                                <div class="el-155">
+                                                    <div class="el-156"><img src="https://i.pravatar.cc/100?img=11" class="el-157"></div>
+                                                    <div class="el-158"><img src="https://i.pravatar.cc/100?img=22" class="el-159"></div>
+                                                </div>
+                                                <span class="el-160">3 people</span>
+                                            </div>
+                                        </td>
+                                        <td style="padding: 0;">
+                                            <div style="display:flex; height: 100%; align-items:center;">
+                                                <span class="target-date-cell" style="flex: 1; text-align: center; padding: 12px 2px; font-size: 0.75rem;">February 12, 2025</span>
+                                                <span class="time-col" style="flex: 1; text-align: center; padding: 12px 2px; border-left: 1px dashed #e2e8f0; font-size: 0.75rem;">09:00 PM</span>
+                                            </div>
+                                        </td>
+                                        <td style="padding: 0;">
+                                            <div style="display:flex; height: 100%; align-items:center; color: #94a3b8;">
+                                                <span style="flex: 1; text-align: center; padding: 12px 2px; font-size: 0.75rem;">--</span>
+                                                <span style="flex: 1; text-align: center; padding: 12px 2px; border-left: 1px dashed #e2e8f0; font-size: 0.75rem;">--</span>
+                                            </div>
+                                        </td>
+                                        <td style="text-align:center;"><span class="task-report-count" style="font-weight: bold; background: #e0e7ff; padding: 4px 8px; border-radius: 12px; color: #4338ca; font-size: 0.8rem;">9</span></td>
+                                        <td style="text-align:center; font-weight: bold; border-top-right-radius: 8px; border-bottom-right-radius: 8px;"><span class="task-performance-cell" style="color: #ef4444; font-size: 0.85rem;">55%</span></td>
+                                    </tr>
+                                    <tr class="task-list-row el-522" data-task-name="Respond to Client Emails" data-task-priority="Medium" data-task-date="February 22, 2025" data-task-time="08:00 AM" data-task-status="Pending" style="box-shadow: 0 2px 10px rgba(0,0,0,0.04); background: linear-gradient(to right, rgba(245, 158, 11, 0.08) 0%, #ffffff 40%); border-radius: 8px;">
+                                        <td class="el-168" style="text-align: left; padding: 12px 16px; border-left: 4px solid #f59e0b; border-top-left-radius: 8px; border-bottom-left-radius: 8px;">
+                                            <span class="atl-priority-badge medium" style="display: inline-block; color: #d97706; background: rgba(245, 158, 11, 0.15); padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 0.75rem;"><i class="fa-solid fa-flag"></i> MEDIUM</span>
+                                        </td>
+                                        <td class="el-167" style="white-space: normal; word-wrap: break-word; padding: 12px 8px; font-weight: 500; color: #475569;">Respond to Client Emails</td>
+                                        <td class="el-172">
+                                            <div class="el-173">
+                                                <div class="el-174">
+                                                    <div class="el-175"><img src="https://i.pravatar.cc/100?img=33" class="el-176"></div>
+                                                    <div class="el-177"><img src="https://i.pravatar.cc/100?img=44" class="el-178"></div>
+                                                </div>
+                                                <span class="el-179">4 people</span>
+                                            </div>
+                                        </td>
+                                        <td style="padding: 0;">
+                                            <div style="display:flex; height: 100%; align-items:center;">
+                                                <span class="target-date-cell" style="flex: 1; text-align: center; padding: 12px 2px; font-size: 0.75rem;">February 22, 2025</span>
+                                                <span class="time-col" style="flex: 1; text-align: center; padding: 12px 2px; border-left: 1px dashed #e2e8f0; font-size: 0.75rem;">08:00 AM</span>
+                                            </div>
+                                        </td>
+                                        <td style="padding: 0;">
+                                            <div style="display:flex; height: 100%; align-items:center; color: #94a3b8;">
+                                                <span style="flex: 1; text-align: center; padding: 12px 2px; font-size: 0.75rem;">--</span>
+                                                <span style="flex: 1; text-align: center; padding: 12px 2px; border-left: 1px dashed #e2e8f0; font-size: 0.75rem;">--</span>
+                                            </div>
+                                        </td>
+                                        <td style="text-align:center;"><span class="task-report-count" style="font-weight: bold; background: #e0f2fe; padding: 4px 8px; border-radius: 12px; color: #0369a1; font-size: 0.8rem;">1</span></td>
+                                        <td style="text-align:center; font-weight: bold; border-top-right-radius: 8px; border-bottom-right-radius: 8px;"><span class="task-performance-cell" style="color: #10b981; font-size: 0.85rem;">95%</span></td>
+                                    </tr>
+                                    <tr class="task-list-row el-525" data-task-name="Update Social Media Profiles" data-task-priority="Medium" data-task-date="February 28, 2025" data-task-time="12:00 AM" data-task-status="In progress" style="box-shadow: 0 2px 10px rgba(0,0,0,0.04); background: linear-gradient(to right, rgba(245, 158, 11, 0.08) 0%, #ffffff 40%); border-radius: 8px;">
+                                        <td class="el-187" style="text-align: left; padding: 12px 16px; border-left: 4px solid #f59e0b; border-top-left-radius: 8px; border-bottom-left-radius: 8px;">
+                                            <span class="atl-priority-badge medium" style="display: inline-block; color: #d97706; background: rgba(245, 158, 11, 0.15); padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 0.75rem;"><i class="fa-solid fa-flag"></i> MEDIUM</span>
+                                        </td>
+                                        <td class="el-186" style="white-space: normal; word-wrap: break-word; padding: 12px 8px; font-weight: 500; color: #475569;">Update Social Media Profiles</td>
+                                        <td class="el-191">
+                                            <div class="el-192">
+                                                <div class="el-193">
+                                                    <div class="el-194"><img src="https://i.pravatar.cc/100?img=55" class="el-195"></div>
+                                                    <div class="el-196"><img src="https://i.pravatar.cc/100?img=66" class="el-197"></div>
+                                                </div>
+                                                <span class="el-198">2 people</span>
+                                            </div>
+                                        </td>
+                                        <td style="padding: 0;">
+                                            <div style="display:flex; height: 100%; align-items:center;">
+                                                <span class="target-date-cell" style="flex: 1; text-align: center; padding: 12px 2px; font-size: 0.75rem;">February 28, 2025</span>
+                                                <span class="time-col" style="flex: 1; text-align: center; padding: 12px 2px; border-left: 1px dashed #e2e8f0; font-size: 0.75rem;">12:00 AM</span>
+                                            </div>
+                                        </td>
+                                        <td style="padding: 0;">
+                                            <div style="display:flex; height: 100%; align-items:center; color: #94a3b8;">
+                                                <span style="flex: 1; text-align: center; padding: 12px 2px; font-size: 0.75rem;">--</span>
+                                                <span style="flex: 1; text-align: center; padding: 12px 2px; border-left: 1px dashed #e2e8f0; font-size: 0.75rem;">--</span>
+                                            </div>
+                                        </td>
+                                        <td style="text-align:center;"><span class="task-report-count" style="font-weight: bold; background: #e0f2fe; padding: 4px 8px; border-radius: 12px; color: #0369a1; font-size: 0.8rem;">1</span></td>
+                                        <td style="text-align:center; font-weight: bold; border-top-right-radius: 8px; border-bottom-right-radius: 8px;"><span class="task-performance-cell" style="color: #10b981; font-size: 0.85rem;">95%</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="el-136 flex-fill" id="managerAssignedTasksSection" style="display: none;">
+                            <table class="el-137" style="width: 100%; border-collapse: separate; border-spacing: 0 12px; table-layout: fixed;">
+                                <thead class="el-138">
+                                    <tr class="el-139">
+                                        <th class="el-141" style="vertical-align: middle; text-align: left; width: 15%; padding-left: 16px;">Priority</th>
+                                        <th class="el-140" style="vertical-align: middle; text-align: left; width: 19%; padding-left: 8px;">Task</th>
+                                        <th class="el-143" style="vertical-align: middle; width: 14%;">Assigned By</th>
+                                        <th style="padding: 0; background: #f8fafc; width: 20%;">
+                                            <div style="text-align:center; font-weight: 700; padding: 6px 0; color: #334155;">Target</div>
+                                            <div style="display:flex; font-size: 0.75rem; font-weight: 600; color: #64748b; border-top: 1px solid #e2e8f0;">
+                                                <span style="flex: 1; text-align: center; padding: 4px;">Date</span>
+                                                <span style="flex: 1; text-align: center; border-left: 1px solid #e2e8f0; padding: 4px;">Time</span>
+                                            </div>
+                                        </th>
+                                        <th style="padding: 0; background: #f8fafc; width: 20%;">
+                                            <div style="text-align:center; font-weight: 700; padding: 6px 0; color: #334155;">Completion</div>
+                                            <div style="display:flex; font-size: 0.75rem; font-weight: 600; color: #64748b; border-top: 1px solid #e2e8f0;">
+                                                <span style="flex: 1; text-align: center; padding: 4px;">Date</span>
+                                                <span style="flex: 1; text-align: center; border-left: 1px solid #e2e8f0; padding: 4px;">Time</span>
+                                            </div>
+                                        </th>
+                                        <th style="vertical-align: middle; text-align:center; width: 6%;">Task Report</th>
+                                        <th style="vertical-align: middle; text-align:center; width: 6%;">Task Perf.</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="managerAssignedTableBody" class="el-146">
+                                    <tr class="task-list-row el-519" data-task-name="Review Monthly Reports" data-task-priority="Low" data-task-date="March 01, 2025" data-task-time="10:00 AM" data-task-status="Pending" style="box-shadow: 0 2px 10px rgba(0,0,0,0.04); background: linear-gradient(to right, rgba(16, 185, 129, 0.08) 0%, #ffffff 40%); border-radius: 8px;">
+                                        <td class="el-149" style="text-align: left; padding: 12px 16px; border-left: 4px solid #10b981; border-top-left-radius: 8px; border-bottom-left-radius: 8px;">
+                                            <span class="atl-priority-badge low" style="display: inline-block; color: #059669; background: rgba(16, 185, 129, 0.15); padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 0.75rem;"><i class="fa-solid fa-flag"></i> LOW</span>
+                                        </td>
+                                        <td class="el-148" style="white-space: normal; word-wrap: break-word; padding: 12px 8px; font-weight: 500; color: #475569;">Review Monthly Reports</td>
+                                        <td class="el-153">
+                                            <div class="el-154" style="gap: 0.5rem;">
+                                                <div class="el-156" style="margin: 0;"><img src="https://i.pravatar.cc/100?img=12" class="el-157"></div>
+                                                <span class="el-160">Manager John</span>
+                                            </div>
+                                        </td>
+                                        <td style="padding: 0;">
+                                            <div style="display:flex; height: 100%; align-items:center;">
+                                                <span class="target-date-cell" style="flex: 1; text-align: center; padding: 12px 2px; font-size: 0.75rem;">March 01, 2025</span>
+                                                <span class="time-col" style="flex: 1; text-align: center; padding: 12px 2px; border-left: 1px dashed #e2e8f0; font-size: 0.75rem;">10:00 AM</span>
+                                            </div>
+                                        </td>
+                                        <td style="padding: 0;">
+                                            <div style="display:flex; height: 100%; align-items:center; color: #94a3b8;">
+                                                <span style="flex: 1; text-align: center; padding: 12px 2px; font-size: 0.75rem;">--</span>
+                                                <span style="flex: 1; text-align: center; padding: 12px 2px; border-left: 1px dashed #e2e8f0; font-size: 0.75rem;">--</span>
+                                            </div>
+                                        </td>
+                                        <td style="text-align:center;"><span class="task-report-count" style="font-weight: bold; background: #e0f2fe; padding: 4px 8px; border-radius: 12px; color: #0369a1; font-size: 0.8rem;">0</span></td>
+                                        <td style="text-align:center; font-weight: bold; border-top-right-radius: 8px; border-bottom-right-radius: 8px;"><span class="task-performance-cell" style="color: #10b981; font-size: 0.85rem;">100%</span></td>
+                                    </tr>
+                                    <tr class="task-list-row el-522" data-task-name="Update Team Roster" data-task-priority="Low" data-task-date="March 05, 2025" data-task-time="02:00 PM" data-task-status="In progress" style="box-shadow: 0 2px 10px rgba(0,0,0,0.04); background: linear-gradient(to right, rgba(16, 185, 129, 0.08) 0%, #ffffff 40%); border-radius: 8px;">
+                                        <td class="el-168" style="text-align: left; padding: 12px 16px; border-left: 4px solid #10b981; border-top-left-radius: 8px; border-bottom-left-radius: 8px;">
+                                            <span class="atl-priority-badge low" style="display: inline-block; color: #059669; background: rgba(16, 185, 129, 0.15); padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 0.75rem;"><i class="fa-solid fa-flag"></i> LOW</span>
+                                        </td>
+                                        <td class="el-167" style="white-space: normal; word-wrap: break-word; padding: 12px 8px; font-weight: 500; color: #475569;">Update Team Roster</td>
+                                        <td class="el-172">
+                                            <div class="el-154" style="gap: 0.5rem;">
+                                                <div class="el-156" style="margin: 0;"><img src="https://i.pravatar.cc/100?img=33" class="el-157"></div>
+                                                <span class="el-179">Sarah Lead</span>
+                                            </div>
+                                        </td>
+                                        <td style="padding: 0;">
+                                            <div style="display:flex; height: 100%; align-items:center;">
+                                                <span class="target-date-cell" style="flex: 1; text-align: center; padding: 12px 2px; font-size: 0.75rem;">March 05, 2025</span>
+                                                <span class="time-col" style="flex: 1; text-align: center; padding: 12px 2px; border-left: 1px dashed #e2e8f0; font-size: 0.75rem;">02:00 PM</span>
+                                            </div>
+                                        </td>
+                                        <td style="padding: 0;">
+                                            <div style="display:flex; height: 100%; align-items:center; color: #94a3b8;">
+                                                <span style="flex: 1; text-align: center; padding: 12px 2px; font-size: 0.75rem;">--</span>
+                                                <span style="flex: 1; text-align: center; padding: 12px 2px; border-left: 1px dashed #e2e8f0; font-size: 0.75rem;">--</span>
+                                            </div>
+                                        </td>
+                                        <td style="text-align:center;"><span class="task-report-count" style="font-weight: bold; background: #e0f2fe; padding: 4px 8px; border-radius: 12px; color: #0369a1; font-size: 0.8rem;">0</span></td>
+                                        <td style="text-align:center; font-weight: bold; border-top-right-radius: 8px; border-bottom-right-radius: 8px;"><span class="task-performance-cell" style="color: #10b981; font-size: 0.85rem;">100%</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <script>
+                            document.addEventListener("DOMContentLoaded", () => {
+                                // Task logic initialization
+                            });
+                        </script>
+                    </div>
+
+                </section>
+                <div class="gutter el-528" id="resizeGutter"></div>
+
+                <div class="right-column-container el-529">
+                    <a href="#" class="stat-card hr-card el-530">
+                        <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                            <div style="display: flex; align-items: center; gap: 15px;">
+                                <div class="icon-box green el-531" style="margin-bottom: 0;"><i class="fa-solid fa-user-tie el-532"></i></div>
+                                <h3 style="margin: 0; font-size: 1.2rem; font-weight: 700; color: var(--text-main);">HR Corner</h3>
+                            </div>
+                            <button id="openPolicyBtn" class="icon-btn el-537" title="HR Policies" style="position: relative;">
+                                <i class="fa-solid fa-file-contract el-538"></i>
+                                <span class="badge el-539" id="policyBadge">!</span>
+                            </button>
+                        </div>
+                        <div class="hr-policy-container el-533">
+                            <div id="hrPolicyText" class="hr-policy-text el-534">HR Updates Loading...</div>
+                        </div>
+                        <div id="hrAnnouncement" class="stat-trend positive el-535" style="display: none;">
+                            <i class="fa-solid fa-clock el-536"></i>
+                            <span class="el-213">Latest Announcements</span>
+                        </div>
+                    </a>
+                    <section class="task-list-section el-540" style="flex-direction: column; align-items: stretch; padding: 1.5rem; margin-top: 1.5rem;">
+                    <div class="section-header task-header-row el-541" style="margin-bottom: 0.75rem; justify-content: space-between;">
+                        <h2 style="font-size: 1.2rem; font-weight: 700; color: #111; margin: 0;">My Tasks</h2>
+                        <div class="tl-dropdown-wrapper my-tasks-period-dropdown">
+                            <button id="myTasksPeriodBtn" class="tl-action-btn" style="background: #f8fafc; border: 1px solid #e2e8f0; font-weight: 600; padding: 0.4rem 1rem; border-radius: 0.5rem; color: #0f172a; display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fa-regular fa-calendar tl-btn-icon" style="color: #6366f1;"></i>
+                                <span id="myTasksPeriodText">Day</span>
+                                <i class="fa-solid fa-chevron-down tl-chevron" id="myTasksPeriodChevron" style="font-size: 0.8rem; color: #94a3b8;"></i>
+                            </button>
+                            <div id="myTasksPeriodPanel" class="tl-dropdown-panel period-dropdown-animated" style="visibility: hidden; opacity: 0; transform: translateY(-10px); transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: absolute; background: #fff; border: 1px solid #e5e5e5; border-radius: 0.5rem; padding: 0.5rem 0; box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.05); z-index: 100; max-height: 150px; overflow-y: auto; right: 0; left: auto; top: calc(100% + 5px); min-width: 120px; transform-origin: top;">
+                                <div class="tl-dropdown-option tl-option-active mytask-period-option" data-filter="daily" style="padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; color: #111;">
+                                    <span>Day</span>
+                                    <i class="fa-solid fa-check tl-checkmark" style="color: #6366f1;"></i>
+                                </div>
+                                <div class="tl-dropdown-option mytask-period-option" data-filter="weekly" style="padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; color: #111;">
+                                    <span>Week</span>
+                                    <i class="fa-solid fa-check tl-checkmark" style="display: none; color: #6366f1;"></i>
+                                </div>
+                                <div class="tl-dropdown-option mytask-period-option" data-filter="monthly" style="padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; color: #111;">
+                                    <span>Month</span>
+                                    <i class="fa-solid fa-check tl-checkmark" style="display: none; color: #6366f1;"></i>
+                                </div>
+                                <div class="tl-dropdown-option mytask-period-option" data-filter="yearly" style="padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; color: #111;">
+                                    <span>Year</span>
+                                    <i class="fa-solid fa-check tl-checkmark" style="display: none; color: #6366f1;"></i>
+                                </div>
+                                <div class="tl-dropdown-option mytask-period-option" data-filter="other" style="padding: 0.4rem 1rem; cursor: pointer; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; color: #111;">
+                                    <span>Other</span>
+                                    <i class="fa-solid fa-check tl-checkmark" style="display: none; color: #6366f1;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hidden status filter panel kept for JS compatibility -->
+                    <div style="display:none" id="taskStatusFilterWrapper">
+                        <button id="taskStatusFilterBtn"><span id="taskStatusFilterText">All</span></button>
+                        <div id="taskStatusFilterPanel">
+                            <div class="mytask-filter-option active" data-status="all"><span>All Tasks</span></div>
+                            <div class="mytask-filter-option" data-status="pending"><span>Pending</span></div>
+                            <div class="mytask-filter-option" data-status="inprogress"><span>In Progress</span></div>
+                            <div class="mytask-filter-option" data-status="done"><span>Done</span></div>
+                        </div>
+                    </div>
+                    <!-- Hidden old dropdown kept for JS compatibility -->
+                    <div style="display:none" id="taskPeriodFilter">
+                        <button id="dropdownTrigger"><span id="currentFilterText">Day</span></button>
+                        <div id="dropdownMenu">
+                            <div class="dropdown-item active" data-filter="daily">Day</div>
+                            <div class="dropdown-item" data-filter="weekly">Week</div>
+                            <div class="dropdown-item" data-filter="monthly">Month</div>
+                            <div class="dropdown-item" data-filter="yearly">Year</div>
+                        </div>
+                    </div>
+
+
+                    <div class="task-progress-container el-552">
+                        <div class="task-progress-header el-553">
+                            <span id="progressText" class="progress-text-badge el-543">0/0 Completed</span>
+                            <span id="progressPercentage" class="el-233">0%</span>
+                        </div>
+                        <div class="progress-bar el-554">
+                            <div class="task-progress-fill el-555" id="taskProgressFill"></div>
+                        </div>
+                    </div>
+
+                    <div class="task-items-container el-556" id="taskListContainer">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <div class="assign-task-card el-new">
+                    <div class="assign-header">
+                        <h3><i class="fa-solid fa-paper-plane"></i> Assign Task</h3>
+                        <p>Assign work to fellow team members</p>
+                    </div>
+                    
+                    <div class="assign-form-grid">
+                        <div class="form-group custom-dropdown-container full-width">
+                            <label>Project Name</label>
+                            <div class="select-wrapper custom-single-select" id="projectSelect" style="position: relative;">
+                                <i class="fa-solid fa-briefcase select-icon" style="z-index: 2;"></i>
+                                <div class="modern-select has-icon single-select-trigger" id="projectSelectTrigger" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; background-image: none;">
+                                    <span id="projectSelectText" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100% - 20px);">Select...</span>
+                                    <i class="fa-solid fa-chevron-down" style="font-size: 0.8em; color: var(--text-muted); transition: transform 0.2s;"></i>
+                                </div>
+                                <div class="single-select-menu" id="projectSelectMenu" style="perspective: 1000px; display: none; position: absolute; top: calc(100% + 5px); left: 0; right: 0; background: white; border: 1px solid var(--border-color); border-radius: 0.5rem; box-shadow: var(--shadow-md); z-index: 100; max-height: 200px; overflow-y: auto; padding: 0.5rem 0; opacity: 0; transform-origin: top; transform: scaleY(0); transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+                                    <div class="project-option" data-value="Project Alpha" style="padding: 0.5rem 1rem; cursor: pointer; transition: background 0.2s; font-size: 0.9rem; font-weight: 500;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='transparent'">Project Alpha</div>
+                                    <div class="project-option" data-value="Project Beta" style="padding: 0.5rem 1rem; cursor: pointer; transition: background 0.2s; font-size: 0.9rem; font-weight: 500;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='transparent'">Project Beta</div>
+                                    <div class="project-option" data-value="Website Redesign" style="padding: 0.5rem 1rem; cursor: pointer; transition: background 0.2s; font-size: 0.9rem; font-weight: 500;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='transparent'">Website Redesign</div>
+                                    <div class="project-option" data-value="Mobile App" style="padding: 0.5rem 1rem; cursor: pointer; transition: background 0.2s; font-size: 0.9rem; font-weight: 500;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='transparent'">Mobile App</div>
+                                    <div class="project-option" data-value="Others" style="padding: 0.5rem 1rem; cursor: pointer; transition: background 0.2s; font-size: 0.9rem; font-weight: 500;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='transparent'">Others</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label>Task Description</label>
+                            <textarea id="newTaskInput" placeholder="What needs to be done?" class="modern-input" rows="1" style="resize: none; overflow-y: hidden; line-height: 1.5; padding-top: 0.8rem; padding-bottom: 0.8rem; min-height: 48px; box-sizing: border-box; transition: height 0.1s;"></textarea>
+                        </div>
+                        
+                        <div class="form-group custom-dropdown-container">
+                            <label>Assign To</label>
+                            <div class="select-wrapper custom-multi-select" id="employeeMultiSelect" style="position: relative;">
+                                <i class="fa-solid fa-user select-icon" style="z-index: 2;"></i>
+                                <div class="modern-select has-icon multi-select-trigger" id="multiSelectTrigger" style="display: flex; justify-content: space-between; align-items: center; cursor: text; user-select: none; background-image: none; padding-right: 0.5rem;">
+                                    <input type="text" id="multiSelectInput" placeholder="Select or type @name..." style="width: 100%; border: none; outline: none; background: transparent; font-family: inherit; font-size: inherit; color: var(--text-main); cursor: text;">
+                                    <i class="fa-solid fa-chevron-down" id="multiSelectIconBtn" style="font-size: 0.8em; color: var(--text-muted); transition: transform 0.2s; cursor: pointer; padding-left: 0.5rem;"></i>
+                                </div>
+                                <div class="multi-select-menu" id="multiSelectMenu" style="perspective: 1000px; visibility: hidden; pointer-events: none; position: absolute; top: calc(100% + 5px); left: 0; right: 0; background: white; border: 1px solid var(--border-color); border-radius: 0.5rem; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15); z-index: 100; max-height: 200px; overflow-y: auto; padding: 0.5rem 0; opacity: 0; transform-origin: top left; transform: scale(0.85) translateY(-10px); transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);">
+                                    <label class="multi-select-option select-all-option" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem; cursor: pointer; transition: background 0.2s; border-bottom: 1px solid var(--border-color);" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='transparent'">
+                                        <input type="checkbox" id="selectAllEmployeesCb" style="accent-color: var(--primary-color); transform: scale(1.1);"> <span style="font-size: 0.9rem; font-weight: 700; color: var(--primary-color);">@All</span>
+                                    </label>
+                                    <label class="multi-select-option" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='transparent'">
+                                        <input type="checkbox" value="Alex Johnson" class="employee-cb" style="accent-color: var(--primary-color); transform: scale(1.1);"> <span style="font-size: 0.9rem; font-weight: 500;">Alex Johnson</span>
+                                    </label>
+                                    <label class="multi-select-option" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='transparent'">
+                                        <input type="checkbox" value="Sarah Williams" class="employee-cb" style="accent-color: var(--primary-color); transform: scale(1.1);"> <span style="font-size: 0.9rem; font-weight: 500;">Sarah Williams</span>
+                                    </label>
+                                    <label class="multi-select-option" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='transparent'">
+                                        <input type="checkbox" value="David Miller" class="employee-cb" style="accent-color: var(--primary-color); transform: scale(1.1);"> <span style="font-size: 0.9rem; font-weight: 500;">David Miller</span>
+                                    </label>
+                                    <label class="multi-select-option" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='transparent'">
+                                        <input type="checkbox" value="Mike Davis" class="employee-cb" style="accent-color: var(--primary-color); transform: scale(1.1);"> <span style="font-size: 0.9rem; font-weight: 500;">Mike Davis</span>
+                                    </label>
+                                    <label class="multi-select-option" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#f3f4f6'" onmouseout="this.style.background='transparent'">
+                                        <input type="checkbox" value="Anna Tailor" class="employee-cb" style="accent-color: var(--primary-color); transform: scale(1.1);"> <span style="font-size: 0.9rem; font-weight: 500;">Anna Tailor</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+
+                        <div class="form-group">
+                            <label>Due Date</label>
+                            <div class="select-wrapper">
+                                <input type="date" id="newTaskDate" class="modern-input with-icon">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Time</label>
+                            <div class="select-wrapper">
+                                <input type="time" id="newTaskTime" class="modern-input with-icon">
+                            </div>
+                        </div>
+
+                        <div class="form-group submit-group full-width">
+                            <button id="addTaskBtn" class="assign-submit-btn">
+                                Assign Task <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Recently Assigned Tasks List -->
+                    <div class="assigned-tasks-section">
+                        <div class="assigned-tasks-header">
+                            <span class="assigned-tasks-title"><i class="fa-solid fa-list-check"></i> Recently Assigned</span>
+                            <span class="assigned-tasks-count" id="assignedTasksCount">3 tasks</span>
+                        </div>
+                        <div class="assigned-tasks-list" id="assignedTasksList">
+
+                            <!-- Task Card 1 -->
+                            <div class="assigned-task-item"
+                                 data-task-id="1"
+                                 data-task-name="Project Beta"
+                                 data-task-description="Finalize Presentation Slides"
+                                 data-task-priority="High"
+                                 data-task-date="February 12, 2025"
+                                 data-task-time="09:00 PM"
+                                 data-task-status="In progress">
+                                <div class="atl-left">
+                                    <div class="atl-task-name">Project Beta</div>
+                                    <div class="atl-task-desc" style="font-size: 0.85rem; color: #64748b; margin-top: 5px; margin-bottom: 5px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis;" title="Finalize Presentation Slides">Finalize Presentation Slides</div>
+                                    <div class="atl-meta" style="margin-top: 8px;">
+                                        <span class="atl-assignee"><i class="fa-solid fa-users"></i> Alex Johnson, Sarah Williams</span>
+                                        <span class="atl-date"><i class="fa-regular fa-calendar"></i> Feb 12, 2025</span>
+                                        <span class="atl-date"><i class="fa-regular fa-clock"></i> 09:00 PM</span>
+                                    </div>
+                                </div>
+                                <div class="atl-right">
+
+                                    <button class="atl-edit-btn assigned-edit-btn unique-edit-assigned-btn" title="Edit Task"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+                                </div>
+                            </div>
+
+                            <!-- Task Card 2 -->
+                            <div class="assigned-task-item"
+                                 data-task-id="2"
+                                 data-task-name="Project Alpha"
+                                 data-task-description="Respond to Client Emails"
+                                 data-task-priority="Medium"
+                                 data-task-date="February 22, 2025"
+                                 data-task-time="08:00 AM"
+                                 data-task-status="Pending">
+                                <div class="atl-left">
+                                    <div class="atl-task-name">Project Alpha</div>
+                                    <div class="atl-task-desc" style="font-size: 0.85rem; color: #64748b; margin-top: 5px; margin-bottom: 5px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis;" title="Respond to Client Emails">Respond to Client Emails</div>
+                                    <div class="atl-meta" style="margin-top: 8px;">
+                                        <span class="atl-assignee"><i class="fa-solid fa-users"></i> David Miller, Mike Davis</span>
+                                        <span class="atl-date"><i class="fa-regular fa-calendar"></i> Feb 22, 2025</span>
+                                        <span class="atl-date"><i class="fa-regular fa-clock"></i> 08:00 AM</span>
+                                    </div>
+                                </div>
+                                <div class="atl-right">
+
+                                    <button class="atl-edit-btn assigned-edit-btn unique-edit-assigned-btn" title="Edit Task"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+                                </div>
+                            </div>
+
+                            <!-- Task Card 3 -->
+                            <div class="assigned-task-item"
+                                 data-task-id="3"
+                                 data-task-name="Website Redesign"
+                                 data-task-description="Update Social Media Profiles"
+                                 data-task-priority="Low"
+                                 data-task-date="February 28, 2025"
+                                 data-task-time="12:00 AM"
+                                 data-task-status="In progress">
+                                <div class="atl-left">
+                                    <div class="atl-task-name">Website Redesign</div>
+                                    <div class="atl-task-desc" style="font-size: 0.85rem; color: #64748b; margin-top: 5px; margin-bottom: 5px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis;" title="Update Social Media Profiles">Update Social Media Profiles</div>
+                                    <div class="atl-meta" style="margin-top: 8px;">
+                                        <span class="atl-assignee"><i class="fa-solid fa-users"></i> Anna Tailor</span>
+                                        <span class="atl-date"><i class="fa-regular fa-calendar"></i> Feb 28, 2025</span>
+                                        <span class="atl-date"><i class="fa-regular fa-clock"></i> 12:00 AM</span>
+                                    </div>
+                                </div>
+                                <div class="atl-right">
+
+                                    <button class="atl-edit-btn assigned-edit-btn unique-edit-assigned-btn" title="Edit Task"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>  
+
+
+                </div>
+
+            </div>
+        </main>
+    </div>
+    <div id="drawerOverlay" class="drawer-overlay el-563"></div>
+    <div id="notifDrawer" class="notification-drawer el-564">
+        <div class="drawer-header el-565">
+            <h3 class="el-283">Notifications</h3>
+            <button id="closeNotif" class="close-drawer el-566"><i class="fa-solid fa-xmark el-567"></i></button>
+        </div>
+        <div class="drawer-content el-568" id="notifContent">
+            <div class="notif-item el-569">
+                <h4 class="el-288">System Update</h4>
+                <p class="el-289">Welcome to the new enhanced task dashbaord.</p>
+                <span class="notif-time el-570">Just now</span>
+            </div>
+            <div class="notif-item el-571">
+                <h4 class="el-292">Deadline Reminder</h4>
+                <p class="el-293">Mobile App Redesign is due in 5 days.</p>
+                <span class="notif-time el-572">2 hours ago</span>
+            </div>
+            <div class="notif-item el-573">
+                <h4 class="el-296">Team Message</h4>
+                <p class="el-297">David shared a new progress report.</p>
+                <span class="notif-time el-574">Yesterday</span>
+            </div>
+        </div>
+    </div>
+    <div id="extendModal" class="modal-overlay el-575">
+        <div class="modal-content el-576">
+            <div class="modal-header el-577">
+                <div class="modal-icon el-578"><i class="fa-solid fa-clock-rotate-left el-579"></i></div>
+                <h3 class="el-304">Extend Deadline</h3>
+                <button class="close-modal el-580" id="closeExtendModal"><i class="fa-solid fa-xmark el-581"></i></button>
+            </div>
+            <div class="modal-body el-582">
+                <p class="el-308">Pick a new deadline for <strong id="modalTaskTitle" class="el-309">Task</strong></p>
+                <div class="date-picker-wrapper el-583">
+                    <input type="date" id="modalDatePicker" class="custom-date-input el-584">
+                    <div class="time-manual-wrapper custom-date-input el-585"> 
+                        <input type="number" id="modalTimeHour" min="1" max="12" value="5" placeholder="HH" class="time-part-input el-586">
+                        <span class="time-colon el-587">:</span>
+                        <input type="number" id="modalTimeMinute" min="0" max="59" value="00" placeholder="MM" class="time-part-input el-588">
+                        <select id="modalTimePeriod" class="time-period-select el-589">
+                            <option value="AM" class="el-317">AM</option>
+                            <option value="PM" selected class="el-318">PM</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="quick-options el-590">
+                    <button class="quick-btn el-591" data-days="1">+1 Day</button>
+                    <button class="quick-btn el-592" data-days="3">+3 Days</button>
+                    <button class="quick-btn el-593" data-days="7">+1 Week</button>
+                </div>
+            </div>
+            <div class="modal-footer el-594">
+                <button class="cancel-btn el-595" id="cancelExtend">Cancel</button>
+                <button class="confirm-btn el-596" id="confirmExtend">Confirm Extension</button>
+            </div>
+        </div>
+    </div>
+    <div id="teamModal" class="modal-overlay el-597">
+        <div class="modal-content team-modal-content el-598">
+            <div class="modal-header el-599">
+                <div class="modal-icon team-icon el-600"><i class="fa-solid fa-users el-601"></i></div>
+                <h3 class="el-331">Team Members</h3>
+                <button class="close-modal el-602" id="closeTeamModal"><i class="fa-solid fa-xmark el-603"></i></button>
+            </div>
+            <div class="modal-body el-604">
+                <div class="team-list el-605" id="teamListContainer">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="calendarDayModal" class="modal-overlay">
+        <div class="modal-content premium-task-modal" style="padding: 0; overflow: hidden; border: none; background: #ffffff; max-width: 500px;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); padding: 1.5rem 2rem; border-bottom: 1px solid rgba(34, 197, 94, 0.1);">
+                <div class="modal-icon" style="background: linear-gradient(135deg, #22c55e, #16a34a); color: white; box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3); border: none;"><i class="fa-solid fa-calendar-day"></i></div>
+                <h3 id="calModalTitle" style="font-size: 1.25rem; font-weight: 700; color: #1e293b; margin: 0;">Date Details</h3>
+                <button class="close-modal" id="closeCalDayModal" style="position: absolute; top: 1.25rem; right: 1.25rem; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: #64748b; transition: all 0.2s;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" style="padding: 1.5rem 2rem; background: #ffffff; text-align: left;">
+                <div id="calModalHoliday" style="display: none; background: linear-gradient(to right, #fef2f2, #fff1f2); color: #be123c; padding: 12px 16px; border-radius: 10px; margin-bottom: 15px; border-left: 4px solid #e11d48; font-size: 0.9rem; font-weight: 500; box-shadow: 0 2px 4px rgba(225, 29, 72, 0.05);">
+                    <strong style="font-weight: 700; display: inline-flex; align-items: center; gap: 6px;"><i class="fa-solid fa-gift" style="color: #e11d48;"></i> Holiday:</strong> <span id="calModalHolidayText"></span>
+                </div>
+                <div id="calModalMeeting" style="display: none; background: linear-gradient(to right, #eff6ff, #f0fdfa); color: #1d4ed8; padding: 12px 16px; border-radius: 10px; margin-bottom: 15px; border-left: 4px solid #2563eb; font-size: 0.9rem; font-weight: 500; box-shadow: 0 2px 4px rgba(37, 99, 235, 0.05);">
+                    <strong style="font-weight: 700; display: inline-flex; align-items: center; gap: 6px;"><i class="fa-solid fa-handshake" style="color: #2563eb;"></i> Event:</strong> Monthly Office Meeting
+                </div>
+
+                <div style="margin-top: 1.5rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                        <i class="fa-solid fa-list-check" style="color: #64748b;"></i>
+                        <h4 style="margin: 0; font-weight: 700; color: #334155; font-size: 1.05rem;">Tasks for this day</h4>
+                    </div>
+                    <div id="calModalTasks" class="custom-scrollbar" style="max-height: 280px; overflow-y: auto; padding-right: 5px; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <!-- JS populated tasks -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="scheduleModal" class="modal-overlay">
+        <div class="modal-content premium-task-modal" style="padding: 0; overflow: hidden; border: none; background: #ffffff;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%); padding: 1.5rem 2rem; border-bottom: 1px solid rgba(225, 29, 72, 0.1);">
+                <div class="modal-icon" style="background: linear-gradient(135deg, #e11d48, #be123c); color: white; box-shadow: 0 4px 15px rgba(225, 29, 72, 0.3); border: none;"><i class="fa-solid fa-clock"></i></div>
+                <h3 id="scheduleModalTitle" style="font-size: 1.25rem; font-weight: 700; color: #1e293b; margin: 0;">Task Details</h3>
+                <button class="close-modal" id="closeScheduleModal" style="position: absolute; top: 1.25rem; right: 1.25rem; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: #64748b; transition: all 0.2s;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" style="padding: 2rem; text-align: left;">
+                <div style="margin-bottom: 1.5rem;">
+                    <span style="font-size: 0.85rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.25rem;">Task Name</span>
+                    <div id="scheduleModalTaskName" style="font-weight: 700; font-size: 1.5rem; color: #0f172a;">...</div>
+                </div>
+                
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.5rem;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+                        <div>
+                            <span style="font-size: 0.8rem; font-weight: 600; color: #64748b; display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem;"><i class="fa-solid fa-user" style="color:#94a3b8;"></i> Assigned To</span>
+                            <div id="scheduleModalAssignee" style="font-weight: 600; font-size: 1rem; color: #1e293b;"></div>
+                        </div>
+                        <div>
+                            <span style="font-size: 0.8rem; font-weight: 600; color: #64748b; display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem;"><i class="fa-solid fa-bolt" style="color:#eab308;"></i> Priority</span>
+                            <div id="scheduleModalPriority" style="font-weight: 600; font-size: 1rem; color: #1e293b;"></div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+                        <div>
+                            <span style="font-size: 0.8rem; font-weight: 600; color: #64748b; display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem;"><i class="fa-regular fa-clock" style="color:#3b82f6;"></i> Time</span>
+                            <div id="scheduleModalTime" style="font-weight: 600; font-size: 1rem; color: #1e293b;"></div>
+                        </div>
+                        <div>
+                            <span style="font-size: 0.8rem; font-weight: 600; color: #64748b; display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem;"><i class="fa-solid fa-hourglass-half" style="color:#8b5cf6;"></i> Duration</span>
+                            <div id="scheduleModalDuration" style="font-weight: 600; font-size: 1rem; color: #1e293b;"></div>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+                        <div>
+                            <span style="font-size: 0.8rem; font-weight: 600; color: #64748b; display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem;"><i class="fa-regular fa-calendar" style="color:#ef4444;"></i> Deadline</span>
+                            <div id="scheduleModalDeadline" style="font-weight: 600; font-size: 1rem; color: #1e293b;"></div>
+                        </div>
+                        <div>
+                            <span style="font-size: 0.8rem; font-weight: 600; color: #64748b; display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem;"><i class="fa-solid fa-spinner" style="color:#10b981;"></i> Status</span>
+                            <div style="font-weight: 600; font-size: 1rem; color: #1e293b;">
+                                <span style="background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; display: inline-block;">Scheduled</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="assignedTaskModal" class="modal-overlay">
+        <div class="modal-content premium-task-modal" style="padding: 0; overflow: hidden; border: none; background: #ffffff;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #f8faff 0%, #edf2ff 100%); padding: 1.5rem 2rem; border-bottom: 1px solid rgba(99, 102, 241, 0.1);">
+                <div class="modal-icon" style="background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3); border: none;"><i class="fa-solid fa-clipboard-check"></i></div>
+                <h3 id="assignedTaskModalTitle" style="font-size: 1.25rem; font-weight: 700; color: #1e293b; margin: 0;">Task Assignment Details</h3>
+                <button class="close-modal" id="closeAssignedTaskModal" style="position: absolute; top: 1.25rem; right: 1.25rem; background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: #64748b; transition: all 0.2s;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="modal-body" style="padding: 2rem; background: #ffffff;">
+                <div style="margin-bottom: 2rem;">
+                    <h2 id="atmTaskName" style="font-weight: 800; font-size: 1.5rem; color: #0f172a; margin: 0 0 0.75rem 0; letter-spacing: -0.01em;">...</h2>
+                    <div id="atmTaskDetails" style="font-size: 0.95rem; color: #475569; line-height: 1.6; background: #f8fafc; padding: 1.25rem; border-radius: 12px; border: 1px solid #e2e8f0; position: relative; overflow: hidden;">
+                        <div style="position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: linear-gradient(to bottom, #6366f1, #8b5cf6);"></div>
+                        ...
+                    </div>
+                </div>
+                
+                <div style="background: #f1f5f9; border-radius: 12px; padding: 1.25rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 2rem; border: 1px solid #e2e8f0;">
+                    <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+                        <label style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; font-weight: 700; display: flex; align-items: center; gap: 0.4rem;"><i class="fa-solid fa-bolt" style="color:#eab308; font-size: 0.9rem;"></i> Priority</label>
+                        <div id="atmPriority" style="font-weight: 600; color: #0f172a; font-size: 1.05rem;">...</div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+                        <label style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; font-weight: 700; display: flex; align-items: center; gap: 0.4rem;"><i class="fa-solid fa-spinner" style="color:#3b82f6; font-size: 0.9rem;"></i> Status</label>
+                        <div id="atmStatus" style="font-weight: 600; color: #0f172a; font-size: 1.05rem;">...</div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+                        <label style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; font-weight: 700; display: flex; align-items: center; gap: 0.4rem;"><i class="fa-regular fa-calendar" style="color:#ec4899; font-size: 0.9rem;"></i> Due Date</label>
+                        <div id="atmDate" style="font-weight: 600; color: #0f172a; font-size: 1.05rem;">...</div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.3rem;">
+                        <label style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; font-weight: 700; display: flex; align-items: center; gap: 0.4rem;"><i class="fa-regular fa-clock" style="color:#8b5cf6; font-size: 0.9rem;"></i> Time</label>
+                        <div id="atmTime" style="font-weight: 600; color: #0f172a; font-size: 1.05rem;">...</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 1rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 700; color: #475569; margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;"><i class="fa-solid fa-users" style="color: #6366f1;"></i> Assigned Team Members</label>
+                    <div id="atmAssignees" style="display: flex; align-items: center; background: #f8fafc; padding: 0.5rem 1rem 0.5rem 0.5rem; border-radius: 50px; border: 1px solid #e2e8f0; width: max-content; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);">
+                        <!-- JS populated members -->
+                    </div>
+                </div>
+            </div>
+            
+            <div style="padding: 1.25rem 2rem; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 1rem;">
+                 <button class="premium-btn unlock-btn" style="padding: 0.6rem 1.5rem; font-size: 0.9rem; border-radius: 8px; background: linear-gradient(135deg, #6366f1, #4f46e5); color: white; border: none; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3); transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(79, 70, 229, 0.4)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(79, 70, 229, 0.3)';"><i class="fa-solid fa-paper-plane"></i> Send Update</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Assigned Task Modal -->
+    <div id="editTaskModal" class="modal-overlay">
+        <div class="modal-content edit-task-modal-content" style="padding: 0; position: relative; border: none; background: #ffffff; max-width: 600px; width: 95%; border-radius: 16px; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);">
+
+            <!-- Floating Close Button -->
+            <button class="close-modal" id="closeEditTaskModal"><i class="fa-solid fa-xmark"></i></button>
+
+            <!-- Modal Header — premium horizontal bar -->
+            <div style="background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%); padding: 1.5rem 2rem; border-bottom: 1px solid rgba(234, 88, 12, 0.12); display: flex; align-items: center; gap: 1rem; flex-shrink: 0; border-top-left-radius: 16px; border-top-right-radius: 16px;">
+                <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #f97316, #ea580c); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; box-shadow: 0 4px 14px rgba(249,115,22,0.35); flex-shrink: 0;">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </div>
+                <div style="flex: 1; min-width: 0;">
+                    <h3 id="editTaskModalTitle" style="font-size: 1.25rem; font-weight: 700; color: #1e293b; margin: 0; line-height: 1.2;">Edit Assigned Task</h3>
+                    <p style="font-size: 0.85rem; color: #64748b; margin: 0; margin-top: 4px;">Update task details below</p>
+                </div>
+            </div>
+
+            <!-- Modal Body (Mobile Scrollable) -->
+            <div class="modal-body" style="padding: 1.25rem; background: #ffffff; overflow-y: auto; margin-bottom: 0;">
+                <div class="edit-task-form-grid" style="gap: 0.85rem;">
+                    <!-- Task Name -->
+                    <div class="edit-form-group full-width">
+                        <label class="edit-form-label"><i class="fa-solid fa-clipboard-list" style="color:#f97316;"></i> Task Name</label>
+                        <input type="text" id="editTaskName" class="edit-form-input" placeholder="Enter task name...">
+                    </div>
+
+                    <div class="edit-form-group full-width">
+                        <label class="edit-form-label"><i class="fa-solid fa-align-left" style="color:#6366f1;"></i> Description</label>
+                        <textarea id="editTaskDescription" class="edit-form-input" placeholder="Enter task description..." rows="3" style="resize: vertical;"></textarea>
+                    </div>
+
+                    <!-- Date & Time -->
+                    <div class="edit-form-group">
+                        <label class="edit-form-label"><i class="fa-regular fa-calendar" style="color:#ec4899;"></i> Due Date</label>
+                        <input type="date" id="editTaskDate" class="edit-form-input">
+                    </div>
+                    <div class="edit-form-group">
+                        <label class="edit-form-label"><i class="fa-regular fa-clock" style="color:#3b82f6;"></i> Time</label>
+                        <input type="time" id="editTaskTime" class="edit-form-input">
+                    </div>
+
+                    <!-- Assignees -->
+                    <div class="edit-form-group full-width">
+                        <label class="edit-form-label"><i class="fa-solid fa-users" style="color:#6366f1;"></i> Assign To</label>
+                        <div class="edit-assignee-checkboxes" id="editAssigneeList" style="padding: 0.6rem; gap: 0.4rem;">
+                            <label class="edit-assignee-option">
+                                <input type="checkbox" value="Alex Johnson" class="edit-employee-cb"> Alex Johnson
+                            </label>
+                            <label class="edit-assignee-option">
+                                <input type="checkbox" value="Sarah Williams" class="edit-employee-cb"> Sarah Williams
+                            </label>
+                            <label class="edit-assignee-option">
+                                <input type="checkbox" value="David Miller" class="edit-employee-cb"> David Miller
+                            </label>
+                            <label class="edit-assignee-option">
+                                <input type="checkbox" value="Mike Davis" class="edit-employee-cb"> Mike Davis
+                            </label>
+                            <label class="edit-assignee-option">
+                                <input type="checkbox" value="Anna Tailor" class="edit-employee-cb"> Anna Tailor
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div style="padding: 0.85rem 1.25rem; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 0.6rem; flex-shrink: 0;">
+                <button id="cancelEditTask" style="padding: 0.5rem 1.2rem; font-size: 0.85rem; border-radius: 8px; background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; font-weight: 600; cursor: pointer; transition: all 0.2s;">Cancel</button>
+                <button id="saveEditTask" style="padding: 0.5rem 1.25rem; font-size: 0.85rem; border-radius: 8px; background: linear-gradient(135deg, #f97316, #ea580c); color: white; border: none; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.45rem; box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3); transition: transform 0.2s, box-shadow 0.2s;"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    
+    <!-- Policy Acknowledgement Modal system -->
+    <div id="policyModal" class="modal-overlay el-606">
+        <div class="modal-content policy-modal-content el-607">
+            <div class="policy-container el-608">
+                <!-- Sidebar Progress -->
+                <div class="policy-sidebar el-609">
+                    <div class="policy-header-brand el-610">
+                        <i class="fa-solid fa-shield-halved el-611"></i>
+                        <span class="el-342">Compliance Hub</span>
+                    </div>
+                    <div class="policy-progress-wrapper el-612">
+                        <div class="progress-info el-613">
+                            <span id="policyStepText" class="el-345">1 of 3</span>
+                            <span id="policyProgressPercent" class="el-346">0%</span>
+                        </div>
+                        <div class="policy-progress-bar el-614">
+                            <div class="policy-progress-fill el-615" id="policyProgressFill"></div>
+                        </div>
+                    </div>
+                    <div class="policy-steps-list el-616" id="policyStepsList">
+                        <!-- Populated by JS -->
+                    </div>
+                    
+
+                </div>
+
+                <!-- Main Content -->
+                <div class="policy-main el-622">
+                    <div class="policy-header el-623">
+                        <h2 id="policyTitleDisplay" class="el-357">Policy Title</h2>
+                        <div class="version-badge el-624" id="policyVersionDisplay">v1.0</div>
+                        <button class="close-modal el-625" id="closePolicyModal"><i class="fa-solid fa-xmark el-626"></i></button>
+                    </div>
+                    
+                    <div class="policy-scroll-area el-627" id="policyContentArea">
+                        <div class="policy-text-content el-628" id="policyTextContent">
+                            <!-- Content goes here -->
+                        </div>
+                        <div id="scrollSentinel" class="el-363"></div>
+                    </div>
+
+                    <div class="policy-footer el-629">
+                        <div class="scroll-warning el-630" id="scrollWarning">
+                            <i class="fa-solid fa-arrows-up-down el-631"></i> Please scroll to the bottom to read the full policy.
+                        </div>
+                        <div class="acceptance-wrapper disabled el-632" id="acceptanceWrapper">
+                            <div class="checkbox-group el-633">
+                                <input type="checkbox" id="policyAckCheckbox" disabled class="el-369">
+                                <label for="policyAckCheckbox" class="el-370">I have read and understood the <strong class="el-371"><span id="policyNameLabel" class="el-372">Policy</span></strong>. I agree to abide by these terms.</label>
+                            </div>
+                            <div class="action-buttons el-634">
+                                <button class="policy-btn primary el-636" id="nextPolicyBtn" disabled>Accept &amp; Continue</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Upload Modal -->
+    <div id="uploadPolicyModal" class="modal-overlay el-637">
+        <div class="modal-content el-638">
+             <div class="modal-header el-639">
+                <h3 class="el-379">Upload New Policy</h3>
+                <button class="close-modal el-640" id="closeUploadModal"><i class="fa-solid fa-xmark el-641"></i></button>
+            </div>
+            <div class="modal-body el-642">
+                <div class="input-group el-643">
+                    <label class="el-384">Policy Title</label>
+                    <input type="text" id="upPolicyTitle" placeholder="e.g. Data Security Policy" class="el-385">
+                </div>
+                <div class="input-group el-644">
+                     <label class="el-387">Version</label>
+                    <input type="text" id="upPolicyVersion" placeholder="v1.0" class="el-388">
+                </div>
+                <div class="input-group el-645">
+                     <label class="el-390">Policy Content</label>
+                    <textarea id="upPolicyContent" rows="6" placeholder="Enter full policy text here..." class="el-391"></textarea>
+                </div>
+                <button id="submitNewPolicy" class="add-btn el-646">Upload Policy</button>
+            </div>
+        </div>
+    </div>
+    <div id="sendNotifModal" class="modal-overlay el-647">
+        <div class="modal-content el-648">
+             <div class="modal-header el-649">
+                <h3 class="el-396">Send Employee Notification</h3>
+                <button class="close-modal el-650" id="closeNotifModal"><i class="fa-solid fa-xmark el-651"></i></button>
+            </div>
+            <div class="modal-body el-652">
+                <div class="input-group el-653">
+                    <label class="el-401">Title</label>
+                    <input type="text" id="notifTitle" placeholder="e.g. System Maintenance" class="el-402">
+                </div>
+                <div class="input-group el-654">
+                     <label class="el-404">Type</label>
+                     <select id="notifType" class="el-405">
+                         <option value="info" class="el-406">General Information</option>
+                         <option value="warning" class="el-407">Warning / Alert</option>
+                         <option value="success" class="el-408">Success / Good News</option>
+                     </select>
+                </div>
+                <div class="input-group el-655">
+                     <label class="el-410">Message</label>
+                    <textarea id="notifMessage" rows="4" placeholder="Enter notification details..." class="el-411"></textarea>
+                </div>
+                <button id="submitNewNotif" class="add-btn el-656">Send Notification</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Punch In Modal -->
+    <style>
+    /* Clean Light Modal Theme */
+    .light-modal {
+        background: #ffffff !important;
+        border-radius: 24px !important;
+        box-shadow: 0 20px 40px -10px rgba(0,0,0,0.15), 0 0 20px rgba(0,0,0,0.05) !important;
+        width: 520px !important;
+        max-width: 95vw !important;
+        max-height: 90vh !important;
+        overflow: hidden !important;
+        font-family: 'Outfit', 'Inter', sans-serif !important;
+        color: #1e293b !important;
+        border: 1px solid #e2e8f0 !important;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .lm-header {
+        background: #f8fafc !important;
+        padding: 24px 32px 20px !important;
+        border-bottom: 1px solid #f1f5f9 !important;
+        position: relative;
+        text-align: center;
+        flex-shrink: 0;
+    }
+
+    .lm-icon-wrapper {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin: 0 auto 16px auto;
+    }
+    .lm-icon-in { background: #ecfdf5; color: #10b981; border: 4px solid #d1fae5; }
+    .lm-icon-out { background: #fef2f2; color: #ef4444; border: 4px solid #fee2e2; }
+
+    .lm-header h3 {
+        margin: 0 !important;
+        font-size: 1.5rem !important;
+        font-weight: 700 !important;
+        color: #0f172a !important;
+    }
+
+    .lm-header p {
+        margin: 8px 0 0 0 !important;
+        font-size: 0.9rem !important;
+        color: #64748b !important;
+        line-height: 1.5;
+    }
+
+    .lm-close {
+        position: absolute !important;
+        top: 20px !important;
+        right: 20px !important;
+        background: transparent !important;
+        color: #94a3b8 !important;
+        border: none !important;
+        width: 36px !important;
+        height: 36px !important;
+        border-radius: 50% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        transition: all 0.2s ease !important;
+        cursor: pointer !important;
+        font-size: 1.2rem;
+        z-index: 10;
+    }
+    .lm-close:hover { background: #f1f5f9 !important; color: #0f172a !important; }
+
+    .lm-body {
+        padding: 24px 32px !important;
+        overflow-y: auto;
+        flex: 1;
+        min-height: 0;
+    }
+
+    .lm-camera {
+        border-radius: 16px !important;
+        background: #f1f5f9 !important;
+        border: 2px dashed #cbd5e1 !important;
+        position: relative !important;
+        height: 220px !important;
+        min-height: 220px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin-bottom: 20px !important;
+        overflow: hidden !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .lm-camera-text {
+        color: #64748b;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+        z-index: 1;
+    }
+
+    .lm-camera video, .lm-camera canvas {
+        position: absolute !important;
+        inset: 0 !important; 
+        margin: 0 !important; padding: 0 !important;
+        width: 100% !important; height: 100% !important; 
+        min-width: 100% !important; min-height: 100% !important;
+        object-fit: cover !important;
+        z-index: 2 !important;
+        border-radius: 14px !important;
+        overflow: hidden !important;
+    }
+
+    .lm-card {
+        background: #f8fafc !important;
+        border-radius: 12px !important;
+        padding: 16px !important;
+        border: 1px solid #f1f5f9 !important;
+        margin-bottom: 20px !important;
+    }
+
+    .lm-row {
+        display: flex !important;
+        align-items: flex-start !important;
+        gap: 12px !important;
+        font-size: 0.85rem !important;
+        color: #475569 !important;
+        margin-bottom: 12px !important;
+        line-height: 1.4;
+    }
+    .lm-row:last-child { margin-bottom: 0 !important; }
+    .lm-row-icon { margin-top: 2px !important; color: #3b82f6 !important; font-size: 1rem; }
+
+    .lm-status, .c-pi-status {
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 10px;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .lm-footer {
+        padding: 0 32px 24px !important;
+        display: flex !important;
+        flex-direction: column;
+        gap: 12px !important;
+        flex-shrink: 0;
+    }
+
+    .lm-btn {
+        width: 100% !important;
+        border: none !important;
+        padding: 14px !important;
+        border-radius: 12px !important;
+        font-weight: 600 !important;
+        font-size: 0.95rem !important;
+        cursor: pointer !important;
+        transition: all 0.2s ease !important;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .lm-btn:disabled { opacity: 0.6; cursor: not-allowed !important; transform: none !important; }
+
+    .lm-btn-primary { background: #3b82f6 !important; color: #ffffff !important; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25) !important; }
+    .lm-btn-primary:hover:not(:disabled) { background: #2563eb !important; box-shadow: 0 6px 16px rgba(59, 130, 246, 0.35) !important; transform: translateY(-1px) !important; }
+
+    .lm-btn-success, .lm-btn.active { background: #10b981 !important; color: #ffffff !important; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25) !important; }
+    .lm-btn-success:hover:not(:disabled), .lm-btn.active:hover { background: #059669 !important; box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35) !important; transform: translateY(-1px) !important; }
+
+    .lm-btn-danger { background: #ef4444 !important; color: #ffffff !important; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25) !important; }
+    .lm-btn-danger:hover:not(:disabled) { background: #dc2626 !important; box-shadow: 0 6px 16px rgba(239, 68, 68, 0.35) !important; transform: translateY(-1px) !important; }
+
+    .lm-btn-outline { background: #ffffff !important; color: #475569 !important; border: 1px solid #cbd5e1 !important; }
+    .lm-btn-outline:hover:not(:disabled) { background: #f8fafc !important; border-color: #94a3b8 !important; color: #1e293b !important; }
+
+    @keyframes pulseCam {
+        0% { transform: scale(1); opacity: 0.8; }
+        50% { transform: scale(1.1); opacity: 0.4; }
+        100% { transform: scale(1); opacity: 0.8; }
+    }
+    .lm-camera-text i { animation: pulseCam 3s infinite; }
+    
+    #takePhotoBtnClick[style*="display: block"] { display: flex !important; }
+    </style>
+    
+    <div id="punchInModal" class="modal-overlay" style="z-index: 2000; align-items: center; justify-content: center; background: rgba(15,23,42,0.6); backdrop-filter: blur(4px);">
+        <div class="light-modal">
+            
+            <button class="lm-close hidden" id="closePunchInModal" style="display:none;"><i class="fa-solid fa-xmark"></i></button>
+            <button class="lm-close" id="actualClosePunchInBtn"><i class="fa-solid fa-xmark"></i></button>
+
+            <div class="lm-header">
+                <div class="lm-icon-wrapper lm-icon-in">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                </div>
+                <h3>Start Your Shift</h3>
+                <p>Please authenticate your geolocation and identity to successfully punch in.</p>
+            </div>
+
+            <div class="lm-body">
+                <div class="lm-camera" id="cameraContainer">
+                    <div id="cameraPlaceholder" class="lm-camera-text">
+                        <i class="fa-solid fa-camera-viewfinder" style="font-size: 2.5rem;"></i>
+                        <span>Camera Offline</span>
+                    </div>
+                    <video id="cameraPreview" autoplay playsinline style="display:none; width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; margin: 0; padding: 0;"></video>
+                    <canvas id="cameraCanvas" style="display:none; width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; margin: 0; padding: 0;"></canvas>
+                </div>
+
+                <div id="cameraControlsGrp" style="display: flex; gap: 12px; margin-bottom: 20px;">
+                    <button id="switchCameraBtn" class="lm-btn lm-btn-outline" style="padding: 10px;">
+                        <i class="fa-solid fa-rotate"></i> Rotate
+                    </button>
+                    <button id="takePhotoBtnClick" class="lm-btn lm-btn-success" style="display:none; padding: 10px;">
+                        <i class="fa-solid fa-camera"></i> Capture
+                    </button>
+                </div>
+
+                <div class="lm-card">
+                    <div class="lm-row">
+                        <i class="fa-solid fa-location-dot lm-row-icon"></i>
+                        <div>
+                            <div style="font-weight: 600; color: #1e293b; margin-bottom: 2px;">Coordinates</div>
+                            <div id="geoCoordsText">Fetching exact location...</div>
+                        </div>
+                    </div>
+                    <div class="lm-row">
+                        <i class="fa-solid fa-map lm-row-icon"></i>
+                        <div>
+                            <div style="font-weight: 600; color: #1e293b; margin-bottom: 2px;">Address</div>
+                            <div id="geoAddressText">Fetching address data...</div>
+                        </div>
+                    </div>
+                    
+                    <div id="geoStatusBanner" class="lm-status" style="display:none;">
+                        <i id="geoStatusIcon" class="fa-solid fa-circle-check"></i>
+                        <span id="geoStatusText">Checking permitted area...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lm-footer">
+                <button id="grantAccessBtn" class="lm-btn lm-btn-primary">
+                    <i class="fa-solid fa-shield-halved"></i> Allow Camera & Location
+                </button>
+                <button id="clickPicBtn" class="lm-btn lm-btn-success" style="display:none;" disabled>
+                    <i class="fa-solid fa-check-circle"></i> Submit Punch In
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Punch Out Modal -->
+    <div id="punchOutModal" class="modal-overlay" style="z-index: 2000; align-items: center; justify-content: center; background: rgba(15,23,42,0.6); backdrop-filter: blur(4px);">
+        <div class="light-modal">
+            
+            <button class="lm-close" id="closePunchOutModal"><i class="fa-solid fa-xmark"></i></button>
+
+            <div class="lm-header">
+                <div class="lm-icon-wrapper lm-icon-out">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </div>
+                <h3>End Your Shift</h3>
+                <p>Complete your work summary and authenticate your exit location.</p>
+            </div>
+
+            <div class="lm-body">
+                <div class="lm-camera" id="cameraContainerOut">
+                    <div id="cameraPlaceholderOut" class="lm-camera-text">
+                        <i class="fa-solid fa-camera-viewfinder" style="font-size: 2.5rem;"></i>
+                        <span>Camera Offline</span>
+                    </div>
+                    <video id="cameraPreviewOut" autoplay playsinline style="display:none; width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; margin: 0; padding: 0;"></video>
+                    <canvas id="cameraCanvasOut" style="display:none; width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; margin: 0; padding: 0;"></canvas>
+                </div>
+
+                <div id="retakeWrapperOut" style="display:none; margin-bottom: 20px;">
+                    <button id="retakePicBtnOut" class="lm-btn lm-btn-outline" style="padding: 10px;">
+                        <i class="fa-solid fa-rotate-left"></i> Retake Photo
+                    </button>
+                </div>
+
+                <div class="lm-card">
+                    <div class="lm-row">
+                        <i class="fa-solid fa-location-dot lm-row-icon"></i>
+                        <div>
+                            <div style="font-weight: 600; color: #1e293b; margin-bottom: 2px;">Coordinates</div>
+                            <span id="geoCoordsTextOut">Fetching exact location...</span>
+                        </div>
+                    </div>
+                    <div class="lm-row">
+                        <i class="fa-solid fa-map lm-row-icon"></i>
+                        <div>
+                            <div style="font-weight: 600; color: #1e293b; margin-bottom: 2px;">Address</div>
+                            <span id="geoAddressTextOut">Fetching address data...</span>
+                        </div>
+                    </div>
+                    
+                    <div id="geoStatusBannerOut" class="lm-status" style="display:none;">
+                        <i id="geoStatusIconOut" class="fa-solid fa-circle-check"></i>
+                        <span id="geoStatusTextOut">Checking permitted area...</span>
+                    </div>
+                </div>
+
+                <div class="lm-card" style="padding: 12px 16px;">
+                    <label style="font-weight: 600; color: #1e293b; display: block; margin-bottom: 8px; font-size: 0.9rem;">Work Summary (Min 20 Words)</label>
+                    <textarea id="punchOutSummary" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; font-family: inherit; font-size: 0.9rem; resize: vertical; box-sizing: border-box;" rows="3" placeholder="Describe your tasks completed today..."></textarea>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 0.8rem; color: #64748b;">
+                        <span>No special chars alone</span>
+                        <span style="font-weight: 600; background: #e2e8f0; padding: 2px 8px; border-radius: 4px; color: #334155;"><span id="wordCount">0</span>/20</span>
+                    </div>
+                </div>
+                
+                <div id="punchOutStatus" class="lm-status" style="display:none; text-align:center;"></div>
+            </div>
+
+            <div class="lm-footer">
+                <button id="grantAccessBtnOut" class="lm-btn lm-btn-primary">
+                    <i class="fa-solid fa-shield-halved"></i> Allow Camera & Location
+                </button>
+                <button id="capturePicBtnOut" class="lm-btn lm-btn-danger" style="display:none;">
+                    <i class="fa-solid fa-camera"></i> Capture Image
+                </button>
+                <button id="submitPunchOutBtn" class="lm-btn lm-btn-danger" style="display:none;" disabled>
+                    <i class="fa-solid fa-check-circle"></i> Submit Punch Out
+                </button>
+            </div>
+            
+        </div>
+    </div>
+    
+    <!-- Daily Tasks Reminder Modal -->
+    <div id="dailyTasksModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 500px; padding: 0;">
+            <div style="background: linear-gradient(135deg, #1e293b, #0f172a); padding: 20px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; border-top-left-radius: 12px; border-top-right-radius: 12px;">
+                <h3 style="color: #f8fafc; margin: 0; display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-clipboard-list" style="color: #60a5fa;"></i> Daily Agenda
+                </h3>
+                <button id="closeDailyTasksModal" style="background: transparent; border: none; color: #94a3b8; font-size: 1.2rem; cursor: pointer; transition: color 0.3s;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div style="padding: 24px; max-height: 60vh; overflow-y: auto; background-color: #f8fafc;">
+                <p style="color: #475569; font-size: 0.95rem; margin-top: 0; margin-bottom: 20px; line-height: 1.5;">Welcome back! Here are your recurring daily tasks that need your attention today:</p>
+                <div id="dailyTasksListModal" style="display: flex; flex-direction: column; gap: 12px;">
+                    <!-- Tasks will be injected here -->
+                </div>
+            </div>
+            <div style="padding: 16px 24px; background-color: #ffffff; border-top: 1px solid #e2e8f0; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; display: flex; justify-content: flex-end;">
+                <button id="acknowledgeTasksBtn" style="background-color: #3b82f6; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2); transition: background-color 0.2s;">Let's Get Started</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+        const sidebar = document.getElementById('appSidebar');
+        const toggleBtn = document.getElementById('sidebarToggleBtn');
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileOverlay = document.getElementById('mobileSidebarOverlay');
+
+        function openMobileSidebar() {
+            sidebar.classList.add('mobile-open');
+            mobileOverlay.classList.add('active');
+            mobileMenuBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+        }
+
+        function closeMobileSidebar() {
+            sidebar.classList.remove('mobile-open');
+            mobileOverlay.classList.remove('active');
+            mobileMenuBtn.innerHTML = '<i class="fa-solid fa-bars"></i>';
+        }
+
+        // Hamburger button (mobile only)
+        mobileMenuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (sidebar.classList.contains('mobile-open')) {
+                closeMobileSidebar();
+            } else {
+                openMobileSidebar();
+            }
+        });
+
+        // Overlay click closes sidebar
+        mobileOverlay.addEventListener('click', () => {
+            closeMobileSidebar();
+        });
+
+        // Desktop toggle button (inside sidebar)
+        toggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sidebar.classList.toggle('collapsed');
+        });
+
+        // Auto-adjust on resize
+        window.addEventListener('resize', () => {
+            if (window.innerWidth <= 768) {
+                // Mobile: remove collapsed, use mobile-open system
+                sidebar.classList.remove('collapsed');
+            } else if (window.innerWidth <= 1024) {
+                sidebar.classList.add('collapsed');
+                closeMobileSidebar();
+            } else {
+                sidebar.classList.add('collapsed');
+                closeMobileSidebar();
+            }
+        });
+
+        // Trigger on load
+        window.dispatchEvent(new Event('resize'));
+    </script>
+    <script src="script.js"></script>
+</body>
+</html> 

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glassmorphic Premium Sidebar</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Premium Midnight Glass Theme */
+            --glass-bg: rgba(15, 23, 42, 0.95);
+            --glass-border: rgba(255, 255, 255, 0.06);
+            --glass-blur: blur(20px);
+            
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            
+            --hover-bg: rgba(255, 255, 255, 0.04);
+            --active-bg: linear-gradient(90deg, rgba(59, 130, 246, 0.15) 0%, transparent 100%);
+            
+            --font-family: 'Inter', sans-serif;
+            --transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Demo Background purely to show off the glass effect */
+        body {
+            margin: 0;
+            padding: 40px;
+            font-family: var(--font-family);
+            background-color: #f8fafc; /* realistic off-white dashboard background */
+            height: 100vh;
+            display: flex;
+            box-sizing: border-box;
+            color: var(--text-main);
+        }
+
+        /* === Container Outline and Shadow === */
+        .sidebar {
+            width: 280px;
+            height: 100%;
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur); /* Safari Support */
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 12px 0 40px rgba(0, 0, 0, 0.08), inset 1px 0 0 rgba(255, 255, 255, 0.05);
+            position: relative;
+            z-index: 10;
+            transition: width 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Collapsed State Dimensions */
+        .sidebar.collapsed {
+            width: 80px;
+        }
+
+        /* === Toggle Button on the Right Edge === */
+        .toggle-btn {
+            position: absolute;
+            top: 24px;
+            right: -14px;
+            width: 28px;
+            height: 28px;
+            background: #1e293b;
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            cursor: pointer;
+            z-index: 100;
+            transition: var(--transition);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .toggle-btn:hover {
+            color: var(--text-main);
+            transform: scale(1.1);
+            background: #3b82f6;
+            border-color: #3b82f6;
+            color: #ffffff;
+        }
+        
+        .toggle-icon {
+            font-size: 0.7rem;
+            transition: transform 0.4s;
+        }
+        .sidebar.collapsed .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        /* === Header Profile Info === */
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 24px;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .brand-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.3), 0 4px 12px rgba(0,0,0,0.4);
+            flex-shrink: 0;
+            overflow: hidden;
+            position: relative;
+            padding: 4px;
+        }
+
+        .header-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            transition: opacity 0.3s;
+        }
+        .sidebar.collapsed .header-text {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .header-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-main);
+            letter-spacing: -0.01em;
+        }
+        .header-subtitle {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* === Sticky "New Project" Glass Button === */
+        .action-container {
+            padding: 0 24px 20px;
+        }
+        .action-btn {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            border-radius: 14px;
+            padding: 12px 0;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+            overflow: hidden;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+        
+        /* Collapsed button styling */
+        .sidebar.collapsed .action-container {
+            padding: 0 16px 20px;
+        }
+        .sidebar.collapsed .action-btn {
+            border-radius: 14px;
+            padding: 12px;
+            justify-content: center;
+            width: 46px; /* Match width of icons */
+            margin: 0 auto;
+        }
+        .sidebar.collapsed .btn-text {
+            display: none;
+        }
+
+        /* Scrollable Navigation */
+        .sidebar-nav {
+            flex: 1;
+            padding: 0 16px 20px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .sidebar-nav::-webkit-scrollbar { width: 0px; }
+
+
+        /* === Menu Items === */
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            position: relative;
+            white-space: nowrap;
+            /* group for tooltip hover */
+        }
+
+        .menu-item:hover, .menu-item.active {
+            color: var(--text-main);
+            background-color: var(--hover-bg);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+        
+        /* Subtle left glowing border for active items */
+        .menu-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 20%;
+            height: 60%;
+            width: 3px;
+            background: #3b82f6;
+            border-radius: 0 4px 4px 0;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+
+        /* Icons */
+        .menu-icon {
+            width: 20px;
+            font-size: 1.05rem;
+            text-align: center;
+            flex-shrink: 0;
+            transition: var(--transition);
+        }
+
+        .menu-text {
+            margin-left: 16px;
+            transition: opacity 0.3s;
+        }
+        .sidebar.collapsed .menu-text {
+            opacity: 0;
+            display: none; /* Hide from layout when collapsed */
+        }
+
+        /* Section Titles */
+        .menu-title {
+            margin: 16px 0 8px 14px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            transition: opacity 0.3s;
+            white-space: nowrap;
+        }
+        
+        .sidebar.collapsed .menu-title {
+            opacity: 0;
+            height: 0;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Notification Dot */
+        .notif-dot {
+            position: absolute;
+            top: 10px;
+            left: 26px; /* Adjusted for icon */
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #a3e635; /* Lime green dot */
+            border: 2px solid #2a2a2a;
+            box-shadow: 0 0 8px rgba(163, 230, 53, 0.5);
+        }
+
+        /* Billing Badge from image */
+        .badge {
+            margin-left: auto;
+            border: 1px solid rgba(163, 230, 53, 0.3);
+            color: #a3e635;
+            padding: 2px 8px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            border-radius: 4px;
+            letter-spacing: 0.02em;
+            background: rgba(163, 230, 53, 0.05);
+            transition: opacity 0.3s;
+        }
+        
+        .sidebar.collapsed .badge {
+            opacity: 0;
+            display: none;
+        }
+
+        /* Status indicator under collapsed icons */
+        .sidebar.collapsed .menu-item {
+            justify-content: center;
+            padding: 12px 0;
+            width: 48px;
+            margin: 0 auto 4px auto;
+        }
+        .sidebar.collapsed .menu-icon {
+            margin: 0;
+        }
+
+        /* === Tooltip for Collapsed State === */
+        .tooltip {
+            position: absolute;
+            left: calc(100% + 20px);
+            top: 50%;
+            transform: translateY(-50%) translateX(-10px);
+            background: #1e293b;
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            white-space: nowrap;
+            z-index: 100;
+        }
+        .tooltip::before {
+            content: '';
+            position: absolute;
+            left: -4px;
+            top: 50%;
+            transform: translateY(-50%) rotate(45deg);
+            width: 8px;
+            height: 8px;
+            background: #1e293b;
+        }
+
+        .sidebar.collapsed .menu-item:hover .tooltip,
+        .sidebar.collapsed .action-btn:hover .tooltip {
+            opacity: 1;
+            transform: translateY(-50%) translateX(0);
+        }
+
+        /* Sign out button */
+        .menu-item-logout {
+            margin-top: auto;
+            color: #ef4444; /* Matches red scheme from user image */
+        }
+        .menu-item-logout:hover {
+            color: #fca5a5;
+            background-color: rgba(239, 68, 68, 0.1);
+            box-shadow: inset 0 1px 0 rgba(239, 68, 68, 0.1);
+        }
+
+        /* Spacer divider */
+        .divider {
+            height: 1px;
+            background: var(--glass-border);
+            margin: 16px;
+        }
+        .sidebar.collapsed .divider {
+            margin: 16px 8px;
+            width: 32px;
+            align-self: center;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Wrapped in a padded container on the body just to show the glass effect over a background, but the sidebar itself is the main code -->
+    <aside class="sidebar collapsed" id="appSidebar">
+        
+        <!-- Sidebar Right Toggle Attached To Outline -->
+        <button class="toggle-btn" id="sidebarToggleBtn">
+            <i class="fa-solid fa-chevron-left toggle-icon"></i>
+        </button>
+
+        <!-- Header -->
+        <div class="sidebar-header">
+            <div class="brand-logo">
+                <img src="https://raw.githubusercontent.com/aaadityapal/connect/refs/heads/main/images/logo.png" alt="Logo" style="width:36px;height:36px;object-fit:contain;border-radius:6px;">
+            </div>
+            <div class="header-text">
+                <span class="header-title">studio workspace</span>
+                <span class="header-subtitle">studioworkspace@gmail.com</span>
+            </div>
+        </div>
+
+
+
+        <!-- Navigation -->
+        <div class="sidebar-nav">
+            
+            <div class="menu-title">Main</div>
+            <a href="#" class="menu-item active">
+                <i class="fa-solid fa-house menu-icon"></i>
+                <span class="menu-text">Dashboard</span>
+                <div class="tooltip">Dashboard</div>
+            </a>
+
+            <div class="menu-title">Personal</div>
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-user-tie menu-icon"></i>
+                <span class="menu-text">My Profile</span>
+                <div class="tooltip">My Profile</div>
+            </a>
+
+            <div class="menu-title">Leave & Expenses</div>
+            <a href="#" class="menu-item">
+                <i class="fa-regular fa-calendar-alt menu-icon"></i>
+                <span class="menu-text">Apply Leave</span>
+                <div class="tooltip">Apply Leave</div>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-receipt menu-icon"></i>
+                <span class="menu-text">Travel Expenses</span>
+                <div class="tooltip">Travel Expenses</div>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-clock-rotate-left menu-icon"></i>
+                <span class="menu-text">Overtime</span>
+                <div class="tooltip">Overtime</div>
+            </a>
+
+            <div class="menu-title">Work</div>
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-box menu-icon"></i>
+                <span class="menu-text">Projects</span>
+                <div class="tooltip">Projects</div>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-bullhorn menu-icon"></i>
+                <span class="menu-text">Site Updates</span>
+                <div class="tooltip">Site Updates</div>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-check-square menu-icon"></i>
+                <span class="menu-text">My Tasks</span>
+                <div class="tooltip">My Tasks</div>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-file-invoice menu-icon"></i>
+                <span class="menu-text">Work Sheet & Attendance</span>
+                <div class="tooltip">Work Sheet & Attendance</div>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-chart-line menu-icon"></i>
+                <span class="menu-text">Performance Analytics</span>
+                <div class="tooltip">Performance Analytics</div>
+            </a>
+
+            <div class="menu-title">System</div>
+            <a href="#" class="menu-item">
+                <i class="fa-solid fa-gear menu-icon"></i>
+                <span class="menu-text">Settings</span>
+                <div class="tooltip">Settings</div>
+            </a>
+            <a href="#" class="menu-item">
+                <i class="fa-regular fa-circle-question menu-icon"></i>
+                <span class="menu-text">Help & Support</span>
+                <div class="tooltip">Help & Support</div>
+            </a>
+
+            <a href="#" class="menu-item menu-item-logout">
+                <i class="fa-solid fa-power-off menu-icon"></i>
+                <span class="menu-text">Logout</span>
+                <div class="tooltip">Logout</div>
+            </a>
+
+        </div>
+
+    </aside>
+
+    <script>
+        const sidebar = document.getElementById('appSidebar');
+        const toggleBtn = document.getElementById('sidebarToggleBtn');
+
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+        });
+    </script>
+</body>
+</html>
+    
+
+
+
+
+
+
+
+
+
+
+
+
+<!--   -->
